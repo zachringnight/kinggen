@@ -1,13 +1,22 @@
-export const runtime = 'edge';
+import { MetadataRoute } from 'next'
 
-export function GET() {
+export default function robots(): MetadataRoute.Robots {
   const noIndex = process.env.NEXT_PUBLIC_NO_INDEX === 'true';
-  const body = noIndex
-    ? 'User-agent: *\nDisallow: /'
-    : 'User-agent: *\nAllow: /';
-  return new Response(body, {
-    headers: {
-      'Content-Type': 'text/plain',
+  
+  if (noIndex) {
+    return {
+      rules: {
+        userAgent: '*',
+        disallow: '/',
+      },
+    };
+  }
+  
+  return {
+    rules: {
+      userAgent: '*',
+      allow: '/',
     },
-  });
+    sitemap: 'https://kinggenministries.org/sitemap.xml',
+  };
 }
