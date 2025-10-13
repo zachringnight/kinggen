@@ -2,9 +2,15 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 export function middleware(request: NextRequest) {
-  const basicAuth = request.headers.get("authorization");
   const user = process.env.BASIC_AUTH_USER;
   const pass = process.env.BASIC_AUTH_PASS;
+
+  // Only enforce basic auth if credentials are configured
+  if (!user || !pass) {
+    return NextResponse.next();
+  }
+
+  const basicAuth = request.headers.get("authorization");
 
   if (!basicAuth) {
     return new NextResponse("Auth Required", {
