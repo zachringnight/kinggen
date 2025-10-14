@@ -1,0 +1,30 @@
+[
+  {
+    "id": "vlog-001",
+    "title": "Welcome to KingGen Ministries",
+    "description": "A warm welcome and introduction to the ministry, sharing our mission and vision for empowering believers.",
+    "youtubeUrl": "https://www.youtube.com/embed/dQw4w9WgXcQ",
+    "publishDate": "2025-01-10"
+  },
+  {
+    "id": "vlog-002",
+    "title": "Kingdom Principles for Daily Living",
+    "description": "Practical kingdom principles that you can apply to your everyday life and decisions.",
+    "youtubeUrl": "https://www.youtube.com/embed/dQw4w9WgXcQ",
+    "publishDate": "2025-01-24"
+  },
+  {
+    "id": "vlog-003",
+    "title": "Prayer and Intercession",
+    "description": "Understanding the power of prayer and how to develop a consistent prayer life.",
+    "youtubeUrl": "https://www.youtube.com/embed/dQw4w9WgXcQ",
+    "publishDate": "2025-02-07"
+  },
+  {
+    "id": "vlog-004",
+    "title": "Ministry Update - Spring 2025",
+    "description": "Updates on upcoming events, new resources, and exciting developments in the ministry.",
+    "youtubeUrl": "https://www.youtube.com/embed/dQw4w9WgXcQ",
+    "publishDate": "2025-02-21"
+  }
+]

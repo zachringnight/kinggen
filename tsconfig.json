@@ -15,7 +15,9 @@
     "strict": true,
     "incremental": true,
     "baseUrl": ".",
-    "paths": {},
+    "paths": {
+      "@/*": ["./*"]
+    },
     "esModuleInterop": true,
     "isolatedModules": true,
     "plugins": [
