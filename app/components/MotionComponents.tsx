@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef } from "react";
+import React, { useRef, useMemo } from "react";
 import {
   motion,
   useScroll,
@@ -227,24 +227,35 @@ interface FloatingParticlesProps {
 }
 
 export function FloatingParticles({ count = 15 }: FloatingParticlesProps) {
+  const particles = useMemo(
+    () =>
+      Array.from({ length: count }, (_, i) => ({
+        left: ((i * 37 + 13) % 100),
+        top: ((i * 53 + 7) % 100),
+        duration: 3 + (i % 5) * 0.4,
+        delay: (i % 7) * 0.3,
+      })),
+    [count],
+  );
+
   return (
     <div className="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
-      {Array.from({ length: count }).map((_, i) => (
+      {particles.map((p, i) => (
         <motion.div
           key={i}
           className="absolute w-1 h-1 bg-white/20 rounded-full"
           style={{
-            left: `${Math.random() * 100}%`,
-            top: `${Math.random() * 100}%`,
+            left: `${p.left}%`,
+            top: `${p.top}%`,
           }}
           animate={{
             y: [0, -30, 0],
             opacity: [0.2, 0.5, 0.2],
           }}
           transition={{
-            duration: 3 + Math.random() * 2,
+            duration: p.duration,
             repeat: Infinity,
-            delay: Math.random() * 2,
+            delay: p.delay,
           }}
         />
       ))}
@@ -415,9 +426,19 @@ function AnimatedCounter({ value, suffix = "", prefix = "" }: { value: number; s
   );
 }
 
+const gridColsMap: Record<number, string> = {
+  1: "md:grid-cols-1",
+  2: "md:grid-cols-2",
+  3: "md:grid-cols-3",
+  4: "md:grid-cols-4",
+  5: "md:grid-cols-5",
+  6: "md:grid-cols-6",
+};
+
 export function ImpactCounterSection({ stats, className = "" }: ImpactCounterSectionProps) {
+  const mdCols = gridColsMap[stats.length] ?? "";
   return (
-    <div className={`grid grid-cols-2 md:grid-cols-${stats.length} gap-8 ${className}`}>
+    <div className={`grid grid-cols-2 ${mdCols} gap-8 ${className}`}>
       {stats.map((stat, i) => (
         <div key={i} className="text-center">
           <AnimatedCounter value={stat.value} suffix={stat.suffix} prefix={stat.prefix} />
