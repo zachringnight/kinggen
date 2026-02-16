@@ -1,261 +1,83 @@
 "use client";
 
-import React, { useRef, useMemo } from "react";
+import { useEffect, useRef, useState, ReactNode } from "react";
 import {
   motion,
-  useScroll,
-  useTransform,
-  useSpring,
   useInView,
+  useAnimation,
+  useMotionValue,
+  useSpring,
+  useTransform,
 } from "framer-motion";
 
-/* ── FadeIn ───────────────────────────────────── */
+// ============================================
+// FLOATING PARTICLES BACKGROUND
+// Creates a magical, spiritual atmosphere
+// ============================================
 
-interface FadeInProps {
-  children: React.ReactNode;
-  direction?: "up" | "down" | "left" | "right" | "none";
-  delay?: number;
-  duration?: number;
-  className?: string;
+interface Particle {
+  id: number;
+  x: number;
+  y: number;
+  size: number;
+  duration: number;
+  delay: number;
+  opacity: number;
+  xOffset: number;
 }
 
-export function FadeIn({
-  children,
-  direction = "up",
-  delay = 0,
-  duration = 0.5,
+export function FloatingParticles({
+  count = 50,
   className = "",
-}: FadeInProps) {
-  const offsets: Record<string, { x: number; y: number }> = {
-    up: { x: 0, y: 30 },
-    down: { x: 0, y: -30 },
-    left: { x: 30, y: 0 },
-    right: { x: -30, y: 0 },
-    none: { x: 0, y: 0 },
-  };
-  const { x, y } = offsets[direction];
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, x, y }}
-      whileInView={{ opacity: 1, x: 0, y: 0 }}
-      viewport={{ once: true, margin: "-50px" }}
-      transition={{ duration, delay, ease: "easeOut" }}
-      className={className}
-    >
-      {children}
-    </motion.div>
-  );
-}
-
-/* ── Stagger Container + Item ─────────────────── */
-
-interface StaggerContainerProps {
-  children: React.ReactNode;
-  staggerDelay?: number;
-  className?: string;
-}
-
-
-export function StaggerContainer({
-  children,
-  staggerDelay = 0.1,
-  className = "",
-}: StaggerContainerProps) {
-  return (
-    <motion.div
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true, margin: "-50px" }}
-      variants={{
-        hidden: {},
-        visible: { transition: { staggerChildren: staggerDelay } },
-      }}
-      className={className}
-    >
-      {children}
-    </motion.div>
-  );
-}
-
-interface StaggerItemProps {
-  children: React.ReactNode;
-  className?: string;
-}
-
-export function StaggerItem({ children, className = "" }: StaggerItemProps) {
-  return (
-    <motion.div
-      variants={{
-        hidden: { opacity: 0, y: 20 },
-        visible: { opacity: 1, y: 0, transition: { duration: 0.5 } },
-      }}
-      className={className}
-    >
-      {children}
-    </motion.div>
-  );
-}
-
-/* ── TiltCard ─────────────────────────────────── */
-
-interface TiltCardProps {
-  children: React.ReactNode;
-  tiltAmount?: number;
-  className?: string;
-}
-
-export function TiltCard({
-  children,
-  tiltAmount = 10,
-  className = "",
-}: TiltCardProps) {
-  return (
-    <motion.div
-      whileHover={{
-        rotateX: -tiltAmount / 2,
-        rotateY: tiltAmount / 2,
-        scale: 1.02,
-      }}
-      transition={{ type: "spring", stiffness: 300, damping: 20 }}
-      className={className}
-      style={{ perspective: 1000 }}
-    >
-      {children}
-    </motion.div>
-  );
-}
-
-/* ── Magnetic ─────────────────────────────────── */
-
-interface MagneticProps {
-  children: React.ReactNode;
-  strength?: number;
-  className?: string;
-}
-
-export function Magnetic({
-  children,
-  strength = 0.2,
-  className = "",
-}: MagneticProps) {
-  const ref = useRef<HTMLDivElement>(null);
-
-  const handleMouse = (e: React.MouseEvent) => {
-    if (!ref.current) return;
-    const { left, top, width, height } = ref.current.getBoundingClientRect();
-    const x = (e.clientX - left - width / 2) * strength;
-    const y = (e.clientY - top - height / 2) * strength;
-    ref.current.style.transform = `translate(${x}px, ${y}px)`;
-  };
-
-  const handleLeave = () => {
-    if (ref.current) ref.current.style.transform = "translate(0, 0)";
-  };
-
-  return (
-    <div
-      ref={ref}
-      onMouseMove={handleMouse}
-      onMouseLeave={handleLeave}
-      className={`transition-transform duration-200 ${className}`}
-    >
-      {children}
-    </div>
-  );
-}
-
-/* ── ScrollProgress ───────────────────────────── */
-
-export function ScrollProgress() {
-  const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, { stiffness: 100, damping: 30 });
-
-  return (
-    <motion.div
-      style={{ scaleX, transformOrigin: "left" }}
-      className="fixed top-0 left-0 right-0 h-1 bg-brand-accent z-50"
-    />
-  );
-}
-
-/* ── FloatingActionButton ─────────────────────── */
-
-interface FloatingActionButtonProps {
-  href: string;
-  icon: React.ReactNode;
-  label: string;
-}
-
-export function FloatingActionButton({ href, icon, label }: FloatingActionButtonProps) {
-  return (
-    <motion.a
-      href={href}
-      initial={{ scale: 0, opacity: 0 }}
-      animate={{ scale: 1, opacity: 1 }}
-      transition={{ delay: 1, type: "spring" }}
-      whileHover={{ scale: 1.1 }}
-      whileTap={{ scale: 0.95 }}
-      className="fixed bottom-6 right-6 z-40 flex items-center gap-2 bg-brand-primary text-white px-5 py-3 rounded-full shadow-lg btn-hover-lift"
-    >
-      {icon}
-      <span className="font-semibold">{label}</span>
-    </motion.a>
-  );
-}
-
-/* ── AnimatedGradientBg ───────────────────────── */
-
-export function AnimatedGradientBg({ className = "" }: { className?: string }) {
-  return (
-    <div
-      className={`absolute inset-0 animate-gradient-shift ${className}`}
-      style={{
-        background:
-          "linear-gradient(135deg, var(--color-brand-primary), var(--color-brand-secondary), var(--color-brand-accent), var(--color-brand-warm))",
-        backgroundSize: "400% 400%",
-      }}
-      aria-hidden="true"
-    />
-  );
-}
-
-/* ── FloatingParticles ────────────────────────── */
-
-interface FloatingParticlesProps {
+}: {
   count?: number;
-}
+  className?: string;
+}) {
+  const [particles, setParticles] = useState<Particle[]>([]);
 
-export function FloatingParticles({ count = 15 }: FloatingParticlesProps) {
-  const particles = useMemo(
-    () =>
-      Array.from({ length: count }, (_, i) => ({
-        left: ((i * 37 + 13) % 100),
-        top: ((i * 53 + 7) % 100),
-        duration: 3 + (i % 5) * 0.4,
-        delay: (i % 7) * 0.3,
-      })),
-    [count],
-  );
+  useEffect(() => {
+    const newParticles: Particle[] = [];
+    for (let i = 0; i < count; i++) {
+      newParticles.push({
+        id: i,
+        x: Math.random() * 100,
+        y: Math.random() * 100,
+        size: Math.random() * 6 + 2,
+        duration: Math.random() * 20 + 15,
+        delay: Math.random() * 5,
+        opacity: Math.random() * 0.5 + 0.1,
+        xOffset: Math.random() * 20 - 10,
+      });
+    }
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Particles are initialized once on mount
+    setParticles(newParticles);
+  }, [count]);
 
   return (
-    <div className="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
-      {particles.map((p, i) => (
+    <div className={`absolute inset-0 overflow-hidden pointer-events-none ${className}`}>
+      {particles.map((particle) => (
         <motion.div
-          key={i}
-          className="absolute w-1 h-1 bg-white/20 rounded-full"
+          key={particle.id}
+          className="absolute rounded-full bg-white"
           style={{
-            left: `${p.left}%`,
-            top: `${p.top}%`,
+            left: `${particle.x}%`,
+            top: `${particle.y}%`,
+            width: particle.size,
+            height: particle.size,
+            opacity: particle.opacity,
+            boxShadow: `0 0 ${particle.size * 2}px ${particle.size}px rgba(255,255,255,0.3)`,
           }}
           animate={{
             y: [0, -30, 0],
-            opacity: [0.2, 0.5, 0.2],
+            x: [0, particle.xOffset, 0],
+            scale: [1, 1.2, 1],
+            opacity: [particle.opacity, particle.opacity * 1.5, particle.opacity],
           }}
           transition={{
-            duration: p.duration,
+            duration: particle.duration,
+            delay: particle.delay,
             repeat: Infinity,
-            delay: p.delay,
+            ease: "easeInOut",
           }}
         />
       ))}
@@ -263,217 +85,1257 @@ export function FloatingParticles({ count = 15 }: FloatingParticlesProps) {
   );
 }
 
-/* ── GlassCard ────────────────────────────────── */
+// ============================================
+// GLOWING ORBS - Larger mystical orbs
+// ============================================
 
-interface GlassCardProps {
-  children: React.ReactNode;
-  blur?: "sm" | "md" | "lg";
-  className?: string;
+export function GlowingOrbs({ className = "" }: { className?: string }) {
+  const orbs = [
+    { x: "10%", y: "20%", size: 200, color: "rgba(123, 163, 144, 0.15)", duration: 25 },
+    { x: "80%", y: "30%", size: 300, color: "rgba(61, 90, 61, 0.1)", duration: 30 },
+    { x: "50%", y: "70%", size: 250, color: "rgba(123, 163, 144, 0.12)", duration: 28 },
+    { x: "20%", y: "80%", size: 180, color: "rgba(61, 90, 61, 0.08)", duration: 22 },
+    { x: "70%", y: "60%", size: 220, color: "rgba(255, 255, 255, 0.1)", duration: 26 },
+  ];
+
+  return (
+    <div className={`absolute inset-0 overflow-hidden pointer-events-none ${className}`}>
+      {orbs.map((orb, i) => (
+        <motion.div
+          key={i}
+          className="absolute rounded-full blur-3xl"
+          style={{
+            left: orb.x,
+            top: orb.y,
+            width: orb.size,
+            height: orb.size,
+            background: `radial-gradient(circle, ${orb.color} 0%, transparent 70%)`,
+          }}
+          animate={{
+            x: [0, 50, -30, 0],
+            y: [0, -40, 30, 0],
+            scale: [1, 1.1, 0.95, 1],
+          }}
+          transition={{
+            duration: orb.duration,
+            repeat: Infinity,
+            ease: "easeInOut",
+          }}
+        />
+      ))}
+    </div>
+  );
 }
 
-export function GlassCard({
+// ============================================
+// SCROLL-TRIGGERED FADE IN
+// ============================================
+
+interface FadeInProps {
+  children: ReactNode;
+  direction?: "up" | "down" | "left" | "right" | "none";
+  delay?: number;
+  duration?: number;
+  className?: string;
+  once?: boolean;
+}
+
+export function FadeIn({
   children,
-  blur = "md",
+  direction = "up",
+  delay = 0,
+  duration = 0.6,
   className = "",
-}: GlassCardProps) {
-  const blurMap = { sm: "backdrop-blur-sm", md: "backdrop-blur-md", lg: "backdrop-blur-lg" };
+  once = true,
+}: FadeInProps) {
+  const ref = useRef(null);
+  const isInView = useInView(ref, { once, margin: "-50px" });
+  const controls = useAnimation();
+
+  const directions = {
+    up: { y: 40, x: 0 },
+    down: { y: -40, x: 0 },
+    left: { x: 40, y: 0 },
+    right: { x: -40, y: 0 },
+    none: { x: 0, y: 0 },
+  };
+
+  useEffect(() => {
+    if (isInView) {
+      controls.start("visible");
+    }
+  }, [isInView, controls]);
+
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      className={`bg-white/70 ${blurMap[blur]} border border-white/30 rounded-2xl p-6 ${className}`}
+      ref={ref}
+      initial="hidden"
+      animate={controls}
+      variants={{
+        hidden: {
+          opacity: 0,
+          ...directions[direction],
+        },
+        visible: {
+          opacity: 1,
+          x: 0,
+          y: 0,
+          transition: {
+            duration,
+            delay,
+            ease: [0.25, 0.4, 0.25, 1],
+          },
+        },
+      }}
+      className={className}
     >
       {children}
     </motion.div>
   );
 }
 
-/* ── AnimatedBorderCard ───────────────────────── */
+// ============================================
+// STAGGERED CONTAINER - For grid animations
+// ============================================
 
-export function AnimatedBorderCard({
+interface StaggerContainerProps {
+  children: ReactNode;
+  staggerDelay?: number;
+  className?: string;
+}
+
+export function StaggerContainer({
+  children,
+  staggerDelay = 0.1,
+  className = "",
+}: StaggerContainerProps) {
+  const ref = useRef(null);
+  const isInView = useInView(ref, { once: true, margin: "-50px" });
+
+  return (
+    <motion.div
+      ref={ref}
+      initial="hidden"
+      animate={isInView ? "visible" : "hidden"}
+      variants={{
+        hidden: {},
+        visible: {
+          transition: {
+            staggerChildren: staggerDelay,
+          },
+        },
+      }}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+export function StaggerItem({
   children,
   className = "",
 }: {
-  children: React.ReactNode;
+  children: ReactNode;
   className?: string;
 }) {
   return (
-    <div className={`relative rounded-2xl p-[2px] overflow-hidden ${className}`}>
-      <div
-        className="absolute inset-0 animate-gradient-shift"
-        style={{
-          background: "linear-gradient(135deg, var(--color-brand-primary), var(--color-brand-accent), var(--color-brand-warm), var(--color-brand-primary))",
-          backgroundSize: "300% 300%",
-        }}
+    <motion.div
+      variants={{
+        hidden: { opacity: 0, y: 30, scale: 0.95 },
+        visible: {
+          opacity: 1,
+          y: 0,
+          scale: 1,
+          transition: {
+            duration: 0.5,
+            ease: [0.25, 0.4, 0.25, 1],
+          },
+        },
+      }}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+// ============================================
+// ANIMATED COUNTER
+// ============================================
+
+interface AnimatedCounterProps {
+  value: number;
+  suffix?: string;
+  prefix?: string;
+  duration?: number;
+  className?: string;
+}
+
+export function AnimatedCounter({
+  value,
+  suffix = "",
+  prefix = "",
+  duration = 2,
+  className = "",
+}: AnimatedCounterProps) {
+  const ref = useRef(null);
+  const isInView = useInView(ref, { once: true, margin: "-100px" });
+  const [displayValue, setDisplayValue] = useState(0);
+
+  useEffect(() => {
+    if (isInView) {
+      let startTime: number;
+      let animationFrame: number;
+
+      const animate = (timestamp: number) => {
+        if (!startTime) startTime = timestamp;
+        const progress = Math.min((timestamp - startTime) / (duration * 1000), 1);
+
+        // Ease out cubic
+        const easeOut = 1 - Math.pow(1 - progress, 3);
+        setDisplayValue(Math.floor(easeOut * value));
+
+        if (progress < 1) {
+          animationFrame = requestAnimationFrame(animate);
+        }
+      };
+
+      animationFrame = requestAnimationFrame(animate);
+      return () => cancelAnimationFrame(animationFrame);
+    }
+  }, [isInView, value, duration]);
+
+  return (
+    <span ref={ref} className={className}>
+      {prefix}
+      {displayValue.toLocaleString()}
+      {suffix}
+    </span>
+  );
+}
+
+// ============================================
+// 3D TILT CARD
+// ============================================
+
+interface TiltCardProps {
+  children: ReactNode;
+  className?: string;
+  tiltAmount?: number;
+  glareEnable?: boolean;
+}
+
+export function TiltCard({
+  children,
+  className = "",
+  tiltAmount = 10,
+  glareEnable = true,
+}: TiltCardProps) {
+  const ref = useRef<HTMLDivElement>(null);
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+
+  const mouseXSpring = useSpring(x, { stiffness: 150, damping: 15 });
+  const mouseYSpring = useSpring(y, { stiffness: 150, damping: 15 });
+
+  const rotateX = useTransform(mouseYSpring, [-0.5, 0.5], [tiltAmount, -tiltAmount]);
+  const rotateY = useTransform(mouseXSpring, [-0.5, 0.5], [-tiltAmount, tiltAmount]);
+
+  // Glare gradient - called unconditionally to satisfy hooks rules
+  const glareBackground = useTransform(
+    mouseXSpring,
+    [-0.5, 0, 0.5],
+    [
+      "linear-gradient(135deg, rgba(255,255,255,0.1) 0%, transparent 50%)",
+      "linear-gradient(135deg, transparent 0%, transparent 100%)",
+      "linear-gradient(315deg, rgba(255,255,255,0.1) 0%, transparent 50%)",
+    ]
+  );
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!ref.current) return;
+    const rect = ref.current.getBoundingClientRect();
+    const width = rect.width;
+    const height = rect.height;
+    const mouseX = e.clientX - rect.left;
+    const mouseY = e.clientY - rect.top;
+    const xPct = mouseX / width - 0.5;
+    const yPct = mouseY / height - 0.5;
+    x.set(xPct);
+    y.set(yPct);
+  };
+
+  const handleMouseLeave = () => {
+    x.set(0);
+    y.set(0);
+  };
+
+  return (
+    <motion.div
+      ref={ref}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      style={{
+        rotateX,
+        rotateY,
+        transformStyle: "preserve-3d",
+      }}
+      className={`relative ${className}`}
+    >
+      {children}
+      {glareEnable && (
+        <motion.div
+          className="absolute inset-0 rounded-inherit pointer-events-none"
+          style={{
+            background: glareBackground,
+            borderRadius: "inherit",
+          }}
+        />
+      )}
+    </motion.div>
+  );
+}
+
+// ============================================
+// TEXT REVEAL ANIMATION
+// ============================================
+
+interface TextRevealProps {
+  text: string;
+  className?: string;
+  delay?: number;
+  staggerDelay?: number;
+}
+
+export function TextReveal({
+  text,
+  className = "",
+  delay = 0,
+  staggerDelay = 0.03,
+}: TextRevealProps) {
+  const ref = useRef(null);
+  const isInView = useInView(ref, { once: true });
+  const words = text.split(" ");
+
+  return (
+    <motion.span ref={ref} className={`inline-block ${className}`}>
+      {words.map((word, i) => (
+        <span key={i} className="inline-block overflow-hidden mr-[0.25em]">
+          <motion.span
+            className="inline-block"
+            initial={{ y: "100%" }}
+            animate={isInView ? { y: 0 } : { y: "100%" }}
+            transition={{
+              duration: 0.5,
+              delay: delay + i * staggerDelay,
+              ease: [0.25, 0.4, 0.25, 1],
+            }}
+          >
+            {word}
+          </motion.span>
+        </span>
+      ))}
+    </motion.span>
+  );
+}
+
+// ============================================
+// TYPEWRITER EFFECT
+// ============================================
+
+interface TypewriterProps {
+  text: string;
+  className?: string;
+  speed?: number;
+  delay?: number;
+}
+
+export function Typewriter({
+  text,
+  className = "",
+  speed = 50,
+  delay = 0,
+}: TypewriterProps) {
+  const [displayText, setDisplayText] = useState("");
+  const [started, setStarted] = useState(false);
+  const ref = useRef(null);
+  const isInView = useInView(ref, { once: true });
+
+  useEffect(() => {
+    if (isInView && !started) {
+      const timeout = setTimeout(() => {
+        setStarted(true);
+      }, delay);
+      return () => clearTimeout(timeout);
+    }
+  }, [isInView, delay, started]);
+
+  useEffect(() => {
+    if (started && displayText.length < text.length) {
+      const timeout = setTimeout(() => {
+        setDisplayText(text.slice(0, displayText.length + 1));
+      }, speed);
+      return () => clearTimeout(timeout);
+    }
+  }, [started, displayText, text, speed]);
+
+  return (
+    <span ref={ref} className={className}>
+      {displayText}
+      <motion.span
+        animate={{ opacity: [1, 0] }}
+        transition={{ duration: 0.5, repeat: Infinity }}
+        className="inline-block w-[3px] h-[1em] bg-current ml-1 align-middle"
       />
-      <div className="relative bg-white rounded-2xl p-6">{children}</div>
+    </span>
+  );
+}
+
+// ============================================
+// PARALLAX SECTION
+// ============================================
+
+interface ParallaxProps {
+  children: ReactNode;
+  speed?: number;
+  className?: string;
+}
+
+export function Parallax({ children, speed = 0.5, className = "" }: ParallaxProps) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [offset, setOffset] = useState(0);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      if (ref.current) {
+        const rect = ref.current.getBoundingClientRect();
+        const scrollY = window.scrollY;
+        const elementTop = rect.top + scrollY;
+        const relativeScroll = scrollY - elementTop;
+        setOffset(relativeScroll * speed);
+      }
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [speed]);
+
+  return (
+    <div ref={ref} className={`relative ${className}`}>
+      <motion.div style={{ y: offset }}>{children}</motion.div>
     </div>
   );
 }
 
-/* ── AnimatedDivider ──────────────────────────── */
+// ============================================
+// MAGNETIC BUTTON EFFECT
+// ============================================
 
-interface AnimatedDividerProps {
-  variant?: "wave" | "curve" | "zigzag";
-  color?: string;
+interface MagneticProps {
+  children: ReactNode;
   className?: string;
+  strength?: number;
 }
 
-export function AnimatedDivider({
-  variant = "wave",
-  color = "var(--color-brand-soft)",
-  className = "",
-}: AnimatedDividerProps) {
-  const paths: Record<string, string> = {
-    wave: "M0 64 C160 0 320 128 480 64 C640 0 800 128 960 64 L960 128 L0 128Z",
-    curve: "M0 96 Q480 0 960 96 L960 128 L0 128Z",
-    zigzag: "M0 64 L120 32 L240 96 L360 32 L480 96 L600 32 L720 96 L840 32 L960 64 L960 128 L0 128Z",
+export function Magnetic({ children, className = "", strength = 0.3 }: MagneticProps) {
+  const ref = useRef<HTMLDivElement>(null);
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+
+  const springConfig = { stiffness: 150, damping: 15 };
+  const xSpring = useSpring(x, springConfig);
+  const ySpring = useSpring(y, springConfig);
+
+  const handleMouseMove = (e: React.MouseEvent) => {
+    if (!ref.current) return;
+    const rect = ref.current.getBoundingClientRect();
+    const centerX = rect.left + rect.width / 2;
+    const centerY = rect.top + rect.height / 2;
+    const distanceX = e.clientX - centerX;
+    const distanceY = e.clientY - centerY;
+    x.set(distanceX * strength);
+    y.set(distanceY * strength);
+  };
+
+  const handleMouseLeave = () => {
+    x.set(0);
+    y.set(0);
   };
 
   return (
-    <div className={`w-full overflow-hidden ${className}`}>
+    <motion.div
+      ref={ref}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      style={{ x: xSpring, y: ySpring }}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+// ============================================
+// MORPHING GRADIENT BACKGROUND
+// ============================================
+
+export function MorphingGradient({ className = "" }: { className?: string }) {
+  return (
+    <div className={`absolute inset-0 overflow-hidden ${className}`}>
+      <motion.div
+        className="absolute inset-0"
+        animate={{
+          background: [
+            "radial-gradient(circle at 0% 0%, rgba(61,90,61,0.3) 0%, transparent 50%), radial-gradient(circle at 100% 100%, rgba(123,163,144,0.2) 0%, transparent 50%)",
+            "radial-gradient(circle at 100% 0%, rgba(61,90,61,0.3) 0%, transparent 50%), radial-gradient(circle at 0% 100%, rgba(123,163,144,0.2) 0%, transparent 50%)",
+            "radial-gradient(circle at 50% 100%, rgba(61,90,61,0.3) 0%, transparent 50%), radial-gradient(circle at 50% 0%, rgba(123,163,144,0.2) 0%, transparent 50%)",
+            "radial-gradient(circle at 0% 0%, rgba(61,90,61,0.3) 0%, transparent 50%), radial-gradient(circle at 100% 100%, rgba(123,163,144,0.2) 0%, transparent 50%)",
+          ],
+        }}
+        transition={{
+          duration: 15,
+          repeat: Infinity,
+          ease: "linear",
+        }}
+      />
+    </div>
+  );
+}
+
+// ============================================
+// WAVE DIVIDER
+// ============================================
+
+export function WaveDivider({
+  flip = false,
+  className = "",
+  color = "var(--brand-primary)",
+}: {
+  flip?: boolean;
+  className?: string;
+  color?: string;
+}) {
+  return (
+    <div className={`w-full overflow-hidden leading-none ${flip ? "rotate-180" : ""} ${className}`}>
       <svg
-        viewBox="0 0 960 128"
+        viewBox="0 0 1200 120"
         preserveAspectRatio="none"
-        className="w-full h-12 md:h-16"
+        className="w-full h-[60px] md:h-[80px]"
       >
-        <path d={paths[variant]} fill={color} />
+        <motion.path
+          d="M0,0V46.29c47.79,22.2,103.59,32.17,158,28,70.36-5.37,136.33-33.31,206.8-37.5C438.64,32.43,512.34,53.67,583,72.05c69.27,18,138.3,24.88,209.4,13.08,36.15-6,69.85-17.84,104.45-29.34C989.49,25,1113-14.29,1200,52.47V0Z"
+          fill={color}
+          initial={{ pathLength: 0 }}
+          animate={{ pathLength: 1 }}
+          transition={{ duration: 2, ease: "easeInOut" }}
+        />
       </svg>
     </div>
   );
 }
 
-/* ── BlurInText ───────────────────────────────── */
+// ============================================
+// PULSE RINGS (for CTA sections)
+// ============================================
 
-interface BlurInTextProps {
-  text: string;
+export function PulseRings({ className = "" }: { className?: string }) {
+  return (
+    <div className={`absolute inset-0 flex items-center justify-center pointer-events-none ${className}`}>
+      {[...Array(3)].map((_, i) => (
+        <motion.div
+          key={i}
+          className="absolute rounded-full border border-brand-accent/30"
+          initial={{ width: 100, height: 100, opacity: 0.6 }}
+          animate={{
+            width: [100, 400, 600],
+            height: [100, 400, 600],
+            opacity: [0.6, 0.3, 0],
+          }}
+          transition={{
+            duration: 4,
+            delay: i * 1.3,
+            repeat: Infinity,
+            ease: "easeOut",
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
+// ============================================
+// FLOATING ICONS ANIMATION
+// ============================================
+
+interface FloatingIconProps {
+  children: ReactNode;
   delay?: number;
   className?: string;
 }
 
-export function BlurInText({ text, delay = 0, className = "" }: BlurInTextProps) {
+export function FloatingIcon({ children, delay = 0, className = "" }: FloatingIconProps) {
   return (
-    <motion.span
-      initial={{ filter: "blur(8px)", opacity: 0 }}
-      whileInView={{ filter: "blur(0px)", opacity: 1 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.6, delay }}
+    <motion.div
       className={className}
+      animate={{
+        y: [0, -10, 0],
+        rotate: [0, 5, -5, 0],
+      }}
+      transition={{
+        duration: 4,
+        delay,
+        repeat: Infinity,
+        ease: "easeInOut",
+      }}
     >
-      {text}
+      {children}
+    </motion.div>
+  );
+}
+
+// ============================================
+// SHIMMER EFFECT
+// ============================================
+
+export function Shimmer({ className = "" }: { className?: string }) {
+  return (
+    <motion.div
+      className={`absolute inset-0 ${className}`}
+      style={{
+        background:
+          "linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.1) 50%, transparent 100%)",
+      }}
+      animate={{
+        x: ["-100%", "100%"],
+      }}
+      transition={{
+        duration: 2,
+        repeat: Infinity,
+        repeatDelay: 3,
+        ease: "easeInOut",
+      }}
+    />
+  );
+}
+
+// ============================================
+// SCROLL PROGRESS INDICATOR
+// ============================================
+
+export function ScrollProgress() {
+  const [progress, setProgress] = useState(0);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const scrollProgress = docHeight > 0 ? scrollTop / docHeight : 0;
+      setProgress(scrollProgress);
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  return (
+    <motion.div
+      className="fixed top-0 left-0 right-0 h-1 bg-brand-accent z-[9999] origin-left"
+      style={{ scaleX: progress }}
+    />
+  );
+}
+
+// ============================================
+// ANIMATED GRADIENT BACKGROUND
+// ============================================
+
+export function AnimatedGradientBg({ className = "" }: { className?: string }) {
+  return (
+    <div className={`absolute inset-0 overflow-hidden ${className}`}>
+      <motion.div
+        className="absolute inset-0"
+        animate={{
+          backgroundPosition: ["0% 0%", "100% 100%", "0% 0%"],
+        }}
+        transition={{
+          duration: 20,
+          repeat: Infinity,
+          ease: "linear",
+        }}
+        style={{
+          background: `
+            radial-gradient(circle at 20% 80%, rgba(123, 163, 144, 0.4) 0%, transparent 50%),
+            radial-gradient(circle at 80% 20%, rgba(61, 90, 61, 0.3) 0%, transparent 50%),
+            radial-gradient(circle at 40% 40%, rgba(92, 122, 92, 0.2) 0%, transparent 60%),
+            linear-gradient(135deg, #3D5A3D 0%, #4a6b4a 50%, #5c7a5c 100%)
+          `,
+          backgroundSize: "200% 200%",
+        }}
+      />
+      {/* Noise texture overlay */}
+      <div
+        className="absolute inset-0 opacity-[0.03]"
+        style={{
+          backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E")`,
+        }}
+      />
+    </div>
+  );
+}
+
+// ============================================
+// TEXT SPLIT REVEAL - Character animation
+// ============================================
+
+interface TextSplitRevealProps {
+  text: string;
+  className?: string;
+  delay?: number;
+  charDelay?: number;
+}
+
+export function TextSplitReveal({
+  text,
+  className = "",
+  delay = 0,
+  charDelay = 0.02,
+}: TextSplitRevealProps) {
+  const ref = useRef(null);
+  const isInView = useInView(ref, { once: true });
+  const chars = text.split("");
+
+  return (
+    <motion.span ref={ref} className={`inline-block ${className}`}>
+      {chars.map((char, i) => (
+        <motion.span
+          key={i}
+          className="inline-block"
+          initial={{ opacity: 0, y: 50, rotateX: -90 }}
+          animate={isInView ? { opacity: 1, y: 0, rotateX: 0 } : {}}
+          transition={{
+            duration: 0.5,
+            delay: delay + i * charDelay,
+            ease: [0.215, 0.61, 0.355, 1],
+          }}
+          style={{ transformOrigin: "bottom" }}
+        >
+          {char === " " ? "\u00A0" : char}
+        </motion.span>
+      ))}
     </motion.span>
   );
 }
 
-/* ── TextSplitReveal ──────────────────────────── */
+// ============================================
+// INFINITE MARQUEE - Auto-scrolling content
+// ============================================
 
-interface TextSplitRevealProps {
-  text: string;
-  delay?: number;
+interface InfiniteMarqueeProps {
+  children: ReactNode;
+  speed?: number;
+  direction?: "left" | "right";
+  pauseOnHover?: boolean;
   className?: string;
 }
 
-export function TextSplitReveal({ text, delay = 0, className = "" }: TextSplitRevealProps) {
-  const words = text.split(" ");
+export function InfiniteMarquee({
+  children,
+  speed = 30,
+  direction = "left",
+  pauseOnHover = true,
+  className = "",
+}: InfiniteMarqueeProps) {
+  const [isPaused, setIsPaused] = useState(false);
+
   return (
-    <span className={className}>
-      {words.map((word, i) => (
-        <motion.span
-          key={i}
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.4, delay: delay + i * 0.08 }}
-          className="inline-block mr-[0.3em]"
-        >
-          {word}
-        </motion.span>
-      ))}
-    </span>
+    <div
+      className={`overflow-hidden ${className}`}
+      onMouseEnter={() => pauseOnHover && setIsPaused(true)}
+      onMouseLeave={() => pauseOnHover && setIsPaused(false)}
+    >
+      <motion.div
+        className="flex gap-8"
+        animate={{
+          x: direction === "left" ? [0, -1000] : [-1000, 0],
+        }}
+        transition={{
+          x: {
+            duration: speed,
+            repeat: Infinity,
+            ease: "linear",
+            repeatType: "loop",
+          },
+        }}
+        style={{
+          animationPlayState: isPaused ? "paused" : "running",
+        }}
+      >
+        {/* Duplicate content for seamless loop */}
+        {children}
+        {children}
+        {children}
+      </motion.div>
+    </div>
   );
 }
 
-/* ── ImpactCounterSection ─────────────────────── */
+// ============================================
+// FLOATING ACTION BUTTON
+// ============================================
 
-interface StatItem {
+interface FloatingActionButtonProps {
+  href: string;
+  icon: ReactNode;
+  label?: string;
+  className?: string;
+}
+
+export function FloatingActionButton({
+  href,
+  icon,
+  label,
+  className = "",
+}: FloatingActionButtonProps) {
+  const [isVisible, setIsVisible] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsVisible(window.scrollY > 400);
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  return (
+    <motion.a
+      href={href}
+      initial={{ scale: 0, opacity: 0 }}
+      animate={{
+        scale: isVisible ? 1 : 0,
+        opacity: isVisible ? 1 : 0,
+      }}
+      whileHover={{ scale: 1.1 }}
+      whileTap={{ scale: 0.95 }}
+      onHoverStart={() => setIsExpanded(true)}
+      onHoverEnd={() => setIsExpanded(false)}
+      className={`fixed bottom-6 right-6 z-50 flex items-center gap-2 bg-brand-accent text-white
+        shadow-lg shadow-brand-accent/30 hover:bg-brand-primary transition-colors
+        ${isExpanded && label ? "px-5 py-3 rounded-full" : "p-4 rounded-full"} ${className}`}
+    >
+      <motion.span
+        className="flex items-center justify-center"
+        animate={{ rotate: isExpanded ? 360 : 0 }}
+        transition={{ duration: 0.3 }}
+      >
+        {icon}
+      </motion.span>
+      {label && (
+        <motion.span
+          initial={{ width: 0, opacity: 0 }}
+          animate={{
+            width: isExpanded ? "auto" : 0,
+            opacity: isExpanded ? 1 : 0,
+          }}
+          className="overflow-hidden whitespace-nowrap font-medium"
+        >
+          {label}
+        </motion.span>
+      )}
+    </motion.a>
+  );
+}
+
+// ============================================
+// GLASS CARD - Glassmorphism effect
+// ============================================
+
+interface GlassCardProps {
+  children: ReactNode;
+  className?: string;
+  blur?: "sm" | "md" | "lg";
+}
+
+export function GlassCard({ children, className = "", blur = "md" }: GlassCardProps) {
+  const blurMap = {
+    sm: "backdrop-blur-sm",
+    md: "backdrop-blur-md",
+    lg: "backdrop-blur-lg",
+  };
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true }}
+      transition={{ duration: 0.5 }}
+      className={`
+        relative overflow-hidden rounded-2xl
+        bg-white/10 ${blurMap[blur]}
+        border border-white/20
+        shadow-xl shadow-black/5
+        ${className}
+      `}
+    >
+      {/* Gradient shine effect */}
+      <div className="absolute inset-0 bg-gradient-to-br from-white/10 via-transparent to-transparent pointer-events-none" />
+      <div className="relative z-10">{children}</div>
+    </motion.div>
+  );
+}
+
+// ============================================
+// ANIMATED BORDER CARD
+// ============================================
+
+interface AnimatedBorderCardProps {
+  children: ReactNode;
+  className?: string;
+}
+
+export function AnimatedBorderCard({ children, className = "" }: AnimatedBorderCardProps) {
+  return (
+    <div className={`relative p-[2px] rounded-2xl overflow-hidden ${className}`}>
+      {/* Animated gradient border */}
+      <motion.div
+        className="absolute inset-0"
+        animate={{
+          background: [
+            "linear-gradient(0deg, #3D5A3D, #7BA390, #3D5A3D)",
+            "linear-gradient(90deg, #3D5A3D, #7BA390, #3D5A3D)",
+            "linear-gradient(180deg, #3D5A3D, #7BA390, #3D5A3D)",
+            "linear-gradient(270deg, #3D5A3D, #7BA390, #3D5A3D)",
+            "linear-gradient(360deg, #3D5A3D, #7BA390, #3D5A3D)",
+          ],
+        }}
+        transition={{
+          duration: 4,
+          repeat: Infinity,
+          ease: "linear",
+        }}
+      />
+      <div className="relative bg-brand-cream rounded-[14px] p-6 h-full">
+        {children}
+      </div>
+    </div>
+  );
+}
+
+// ============================================
+// REVEAL ON SCROLL - Enhanced version
+// ============================================
+
+interface RevealOnScrollProps {
+  children: ReactNode;
+  className?: string;
+  width?: "fit-content" | "100%";
+}
+
+export function RevealOnScroll({ children, className = "", width = "fit-content" }: RevealOnScrollProps) {
+  const ref = useRef(null);
+  const isInView = useInView(ref, { once: true, margin: "-100px" });
+
+  return (
+    <div ref={ref} className={`relative overflow-hidden ${className}`} style={{ width }}>
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={isInView ? { opacity: 1 } : {}}
+        transition={{ duration: 0.5, delay: 0.25 }}
+      >
+        {children}
+      </motion.div>
+      <motion.div
+        initial={{ left: 0 }}
+        animate={isInView ? { left: "100%" } : {}}
+        transition={{ duration: 0.5, ease: "easeIn" }}
+        className="absolute top-0 bottom-0 left-0 right-0 bg-brand-primary z-20"
+      />
+    </div>
+  );
+}
+
+// ============================================
+// HOVER SCALE IMAGE
+// ============================================
+
+interface HoverScaleImageProps {
+  src: string;
+  alt: string;
+  className?: string;
+}
+
+export function HoverScaleImage({ src, alt, className = "" }: HoverScaleImageProps) {
+  return (
+    <div className={`overflow-hidden rounded-2xl ${className}`}>
+      <motion.img
+        src={src}
+        alt={alt}
+        className="w-full h-full object-cover"
+        whileHover={{ scale: 1.05 }}
+        transition={{ duration: 0.4, ease: "easeOut" }}
+      />
+    </div>
+  );
+}
+
+// ============================================
+// IMPACT COUNTER SECTION
+// ============================================
+
+interface ImpactStat {
   value: number;
   suffix?: string;
   prefix?: string;
   label: string;
+  description?: string;
 }
 
 interface ImpactCounterSectionProps {
-  stats: StatItem[];
+  stats: ImpactStat[];
   className?: string;
 }
 
-function AnimatedCounter({ value, suffix = "", prefix = "" }: { value: number; suffix?: string; prefix?: string }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const isInView = useInView(ref, { once: true });
-
-  return (
-    <motion.span ref={ref} className="font-heading text-4xl md:text-5xl font-bold gradient-text">
-      {prefix}
-      <motion.span
-        initial={{ opacity: 0 }}
-        animate={isInView ? { opacity: 1 } : {}}
-      >
-        {isInView ? value : 0}
-      </motion.span>
-      {suffix}
-    </motion.span>
-  );
-}
-
-const gridColsMap: Record<number, string> = {
-  1: "md:grid-cols-1",
-  2: "md:grid-cols-2",
-  3: "md:grid-cols-3",
-  4: "md:grid-cols-4",
-  5: "md:grid-cols-5",
-  6: "md:grid-cols-6",
-};
-
 export function ImpactCounterSection({ stats, className = "" }: ImpactCounterSectionProps) {
-  const mdCols = gridColsMap[stats.length] ?? "";
+  const ref = useRef(null);
+  const isInView = useInView(ref, { once: true, margin: "-100px" });
+
   return (
-    <div className={`grid grid-cols-2 ${mdCols} gap-8 ${className}`}>
-      {stats.map((stat, i) => (
-        <div key={i} className="text-center">
-          <AnimatedCounter value={stat.value} suffix={stat.suffix} prefix={stat.prefix} />
-          <div className="text-text-muted text-sm uppercase tracking-wider mt-2">
-            {stat.label}
+    <div ref={ref} className={`grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-8 ${className}`}>
+      {stats.map((stat, index) => (
+        <motion.div
+          key={index}
+          initial={{ opacity: 0, y: 30 }}
+          animate={isInView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.5, delay: index * 0.1 }}
+          className="text-center"
+        >
+          <div className="text-3xl md:text-4xl lg:text-5xl font-bold font-heading text-white mb-2">
+            <AnimatedCounter
+              value={stat.value}
+              prefix={stat.prefix}
+              suffix={stat.suffix}
+              duration={2}
+            />
           </div>
-        </div>
+          <div className="text-lg md:text-xl font-medium text-white/90 mb-1">{stat.label}</div>
+          {stat.description && (
+            <div className="text-sm text-white/70">{stat.description}</div>
+          )}
+        </motion.div>
       ))}
     </div>
   );
 }
 
-/* ── ParallaxSection ──────────────────────────── */
+// ============================================
+// TESTIMONIAL CAROUSEL
+// ============================================
 
-interface ParallaxSectionProps {
-  children: React.ReactNode;
-  speed?: number;
+interface TestimonialItem {
+  quote: string;
+  author: string;
+  role: string;
+  initial: string;
+}
+
+interface TestimonialCarouselProps {
+  testimonials: TestimonialItem[];
+  className?: string;
+  autoPlayInterval?: number;
+}
+
+export function TestimonialCarousel({
+  testimonials,
+  className = "",
+  autoPlayInterval = 5000,
+}: TestimonialCarouselProps) {
+  const [current, setCurrent] = useState(0);
+  const [direction, setDirection] = useState(0);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setDirection(1);
+      setCurrent((prev) => (prev + 1) % testimonials.length);
+    }, autoPlayInterval);
+
+    return () => clearInterval(timer);
+  }, [testimonials.length, autoPlayInterval]);
+
+  const slideVariants = {
+    enter: (direction: number) => ({
+      x: direction > 0 ? 300 : -300,
+      opacity: 0,
+    }),
+    center: {
+      x: 0,
+      opacity: 1,
+    },
+    exit: (direction: number) => ({
+      x: direction < 0 ? 300 : -300,
+      opacity: 0,
+    }),
+  };
+
+  const goTo = (index: number) => {
+    setDirection(index > current ? 1 : -1);
+    setCurrent(index);
+  };
+
+  return (
+    <div className={`relative ${className}`}>
+      <div className="overflow-hidden relative min-h-[280px] md:min-h-[240px]">
+        <motion.div
+          key={current}
+          custom={direction}
+          variants={slideVariants}
+          initial="enter"
+          animate="center"
+          exit="exit"
+          transition={{ duration: 0.5, ease: "easeInOut" }}
+          className="absolute inset-0"
+        >
+          <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-6 md:p-8 border border-white/20 h-full flex flex-col justify-center">
+            <p className="text-lg md:text-xl text-white/90 italic mb-6 leading-relaxed">
+              &ldquo;{testimonials[current].quote}&rdquo;
+            </p>
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 rounded-full bg-gradient-to-br from-brand-accent to-brand-primary flex items-center justify-center text-white font-bold text-lg">
+                {testimonials[current].initial}
+              </div>
+              <div>
+                <p className="font-bold text-white">{testimonials[current].author}</p>
+                <p className="text-sm text-white/70">{testimonials[current].role}</p>
+              </div>
+            </div>
+          </div>
+        </motion.div>
+      </div>
+
+      {/* Dots navigation */}
+      <div className="flex justify-center gap-2 mt-6">
+        {testimonials.map((_, index) => (
+          <button
+            key={index}
+            onClick={() => goTo(index)}
+            className={`w-2.5 h-2.5 rounded-full transition-all duration-300 ${
+              index === current
+                ? "bg-white w-8"
+                : "bg-white/40 hover:bg-white/60"
+            }`}
+            aria-label={`Go to testimonial ${index + 1}`}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ============================================
+// ANIMATED DIVIDER
+// ============================================
+
+interface AnimatedDividerProps {
+  variant?: "wave" | "curve" | "zigzag";
+  color?: string;
+  flip?: boolean;
   className?: string;
 }
 
-export function ParallaxSection({
-  children,
-  speed = 0.5,
+export function AnimatedDivider({
+  variant = "wave",
+  color = "var(--brand-primary)",
+  flip = false,
   className = "",
-}: ParallaxSectionProps) {
-  const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start end", "end start"],
-  });
-  const y = useTransform(scrollYProgress, [0, 1], [0, speed * -100]);
+}: AnimatedDividerProps) {
+  const paths = {
+    wave: "M0,64 C320,128 640,0 960,64 C1280,128 1600,0 1920,64 L1920,128 L0,128 Z",
+    curve: "M0,128 Q960,0 1920,128 L1920,128 L0,128 Z",
+    zigzag: "M0,64 L240,96 L480,32 L720,96 L960,32 L1200,96 L1440,32 L1680,96 L1920,64 L1920,128 L0,128 Z",
+  };
 
   return (
-    <div ref={ref} className={`relative overflow-hidden ${className}`}>
-      <motion.div style={{ y }}>{children}</motion.div>
+    <div className={`w-full overflow-hidden leading-none ${flip ? "rotate-180" : ""} ${className}`}>
+      <svg
+        viewBox="0 0 1920 128"
+        preserveAspectRatio="none"
+        className="w-full h-[40px] md:h-[60px] lg:h-[80px]"
+      >
+        <motion.path
+          d={paths[variant]}
+          fill={color}
+          initial={{ pathLength: 0, opacity: 0 }}
+          whileInView={{ pathLength: 1, opacity: 1 }}
+          viewport={{ once: true }}
+          transition={{ duration: 1.5, ease: "easeInOut" }}
+        />
+      </svg>
     </div>
+  );
+}
+
+// ============================================
+// SCROLL-TRIGGERED NUMBER
+// ============================================
+
+interface ScrollNumberProps {
+  value: number;
+  suffix?: string;
+  prefix?: string;
+  className?: string;
+}
+
+export function ScrollNumber({ value, suffix = "", prefix = "", className = "" }: ScrollNumberProps) {
+  const ref = useRef(null);
+  const isInView = useInView(ref, { once: true, margin: "-100px" });
+  const motionValue = useMotionValue(0);
+  const springValue = useSpring(motionValue, { stiffness: 50, damping: 20 });
+  const [displayValue, setDisplayValue] = useState(0);
+
+  useEffect(() => {
+    if (isInView) {
+      motionValue.set(value);
+    }
+  }, [isInView, motionValue, value]);
+
+  useEffect(() => {
+    const unsubscribe = springValue.on("change", (latest) => {
+      setDisplayValue(Math.round(latest));
+    });
+    return unsubscribe;
+  }, [springValue]);
+
+  return (
+    <span ref={ref} className={className}>
+      {prefix}{displayValue.toLocaleString()}{suffix}
+    </span>
+  );
+}
+
+// ============================================
+// BLUR IN TEXT
+// ============================================
+
+interface BlurInTextProps {
+  text: string;
+  className?: string;
+  delay?: number;
+}
+
+export function BlurInText({ text, className = "", delay = 0 }: BlurInTextProps) {
+  const ref = useRef(null);
+  const isInView = useInView(ref, { once: true });
+
+  return (
+    <motion.span
+      ref={ref}
+      initial={{ filter: "blur(10px)", opacity: 0 }}
+      animate={isInView ? { filter: "blur(0px)", opacity: 1 } : {}}
+      transition={{ duration: 0.8, delay }}
+      className={`inline-block ${className}`}
+    >
+      {text}
+    </motion.span>
   );
 }

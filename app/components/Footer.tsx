@@ -1,142 +1,138 @@
-import React from "react";
 import Link from "next/link";
-import { siteConfig, navLinks, footerLinks } from "../config/site";
-import {
-  PhoneIcon,
-  MailIcon,
-  LocationIcon,
-  InstagramIcon,
-  FacebookIcon,
-  CrossIcon,
-  HeartIcon,
-} from "./Icons";
+import { siteConfig } from "../config/site";
+import { PhoneIcon, MailIcon, InstagramIcon, FacebookIcon, HeartIcon } from "./Icons";
+import { LogoIcon } from "./Logo";
+import Button from "./Button";
+import OptimizedBackground from "./OptimizedBackground";
 
 export default function Footer() {
+  const currentYear = new Date().getFullYear();
+
+  const mainLinks = [
+    { href: "/about", label: "About" },
+    { href: "/for-referrers", label: "For Referrers" },
+    { href: "/for-grant-writers", label: "For Grant Writers" },
+    { href: "/donate", label: "Donate" },
+    { href: "/testimonials", label: "Testimonials" },
+    { href: "/contact", label: "Contact" },
+  ];
+
+  const resourceLinks = [
+    { href: "/get-support", label: "Client Info" },
+    { href: "/forms", label: "Forms" },
+  ];
+
   return (
     <footer className="relative overflow-hidden">
-      {/* Background */}
-      <div
-        className="absolute inset-0 bg-cover bg-center"
-        style={{ backgroundImage: "url(/bg-green.jpg)" }}
-        aria-hidden="true"
-      />
-      <div className="absolute inset-0 bg-brand-primary/80" aria-hidden="true" />
+      {/* Main Footer with Green Texture Background */}
+      <div className="relative">
+        <OptimizedBackground
+          src="/bg-green.jpg"
+          className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+        />
 
-      {/* Content */}
-      <div className="relative z-10 text-white">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-16">
-          <div className="grid gap-10 md:grid-cols-3">
-            {/* Brand column */}
-            <div>
-              <div className="flex items-center gap-2 mb-4">
-                <CrossIcon className="w-6 h-6 text-brand-accent" />
-                <span className="font-heading text-2xl font-bold">
-                  {siteConfig.name}
-                </span>
-              </div>
-              <p className="text-white/70 leading-relaxed mb-6">
-                {siteConfig.tagline}
-              </p>
-              <div className="flex gap-3">
+        <div className="relative z-10 container mx-auto px-4 lg:px-8 py-10 md:py-12">
+          {/* Top Row: Brand + Nav Links */}
+          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 mb-8">
+            {/* Brand */}
+            <div className="flex items-center gap-3">
+              <Link href="/" className="flex items-center gap-3">
+                <LogoIcon className="w-10 h-10" />
+                <span className="text-white font-heading font-bold text-xl">KingGen Ministries</span>
+              </Link>
+            </div>
+
+            {/* Navigation - horizontal */}
+            <nav className="flex flex-wrap gap-x-6 gap-y-2">
+              {mainLinks.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className="text-white/80 hover:text-white transition-colors text-sm"
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </nav>
+          </div>
+
+          {/* Middle Row: Contact + Social + Donate */}
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6 pb-8 border-b border-white/10">
+            {/* Contact Info - horizontal */}
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-white/80">
+              <a
+                href={`mailto:${siteConfig.email}`}
+                className="flex items-center gap-2 hover:text-white transition-colors"
+              >
+                <MailIcon className="w-4 h-4" />
+                <span>{siteConfig.email}</span>
+              </a>
+              <a
+                href={`tel:${siteConfig.phone}`}
+                className="flex items-center gap-2 hover:text-white transition-colors"
+              >
+                <PhoneIcon className="w-4 h-4" />
+                <span>{siteConfig.phone}</span>
+              </a>
+            </div>
+
+            {/* Social + Donate */}
+            <div className="flex items-center gap-4">
+              <div className="flex gap-2">
                 <a
                   href={siteConfig.social.instagram}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition-colors"
+                  className="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center text-white hover:bg-white/20 transition-colors"
                   aria-label="Instagram"
                 >
-                  <InstagramIcon className="w-5 h-5" />
+                  <InstagramIcon className="w-4 h-4" />
                 </a>
                 <a
                   href={siteConfig.social.facebook}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition-colors"
+                  className="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center text-white hover:bg-white/20 transition-colors"
                   aria-label="Facebook"
                 >
-                  <FacebookIcon className="w-5 h-5" />
+                  <FacebookIcon className="w-4 h-4" />
                 </a>
               </div>
-            </div>
-
-            {/* Navigation */}
-            <div>
-              <h3 className="font-heading text-lg font-bold mb-4">Navigation</h3>
-              <ul className="space-y-2">
-                {navLinks.map((link) => (
-                  <li key={link.href}>
-                    <Link
-                      href={link.href}
-                      className="text-white/70 hover:text-white transition-colors"
-                    >
-                      {link.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-              <ul className="space-y-2 mt-4 pt-4 border-t border-white/10">
-                {footerLinks.map((link) => (
-                  <li key={link.href}>
-                    <Link
-                      href={link.href}
-                      className="text-white/70 hover:text-white transition-colors"
-                    >
-                      {link.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Contact */}
-            <div>
-              <h3 className="font-heading text-lg font-bold mb-4">Contact</h3>
-              <ul className="space-y-4">
-                <li className="flex items-start gap-3">
-                  <PhoneIcon className="w-5 h-5 text-brand-accent mt-0.5 shrink-0" />
-                  <a
-                    href={`tel:${siteConfig.phone.replace(/[^\d+]/g, "")}`}
-                    className="text-white/70 hover:text-white transition-colors"
-                  >
-                    {siteConfig.phone}
-                  </a>
-                </li>
-                <li className="flex items-start gap-3">
-                  <MailIcon className="w-5 h-5 text-brand-accent mt-0.5 shrink-0" />
-                  <a
-                    href={`mailto:${siteConfig.email}`}
-                    className="text-white/70 hover:text-white transition-colors break-all"
-                  >
-                    {siteConfig.email}
-                  </a>
-                </li>
-                <li className="flex items-start gap-3">
-                  <LocationIcon className="w-5 h-5 text-brand-accent mt-0.5 shrink-0" />
-                  <address className="text-white/70 not-italic">
-                    {siteConfig.address.line2}
-                    <br />
-                    {siteConfig.address.line3}
-                    <br />
-                    {siteConfig.address.city}, {siteConfig.address.state}{" "}
-                    {siteConfig.address.zip}
-                  </address>
-                </li>
-              </ul>
+              <Button
+                href="/donate"
+                variant="white"
+                size="sm"
+                icon={<HeartIcon className="w-4 h-4" />}
+              >
+                Donate
+              </Button>
             </div>
           </div>
-        </div>
 
-        {/* Bottom bar */}
-        <div className="border-t border-white/10">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-white/50">
-            <p>
-              &copy; {new Date().getFullYear()} {siteConfig.name}. All rights
-              reserved. 501(c)(3) EIN: {siteConfig.ein}
-            </p>
-            <p className="flex items-center gap-1">
-              Made with <HeartIcon className="w-4 h-4 text-brand-accent" /> for
-              women in need
-            </p>
+          {/* Bottom Row: Legal + EIN */}
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pt-6 text-xs text-white/60">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+              <p>&copy; {currentYear} {siteConfig.name}</p>
+              <span className="hidden sm:inline text-white/30">·</span>
+              <p>501(c)(3) EIN: {siteConfig.ein}</p>
+            </div>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+              {resourceLinks.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className="hover:text-white transition-colors"
+                >
+                  {item.label}
+                </Link>
+              ))}
+              <Link href="/privacy" className="hover:text-white transition-colors">
+                Privacy
+              </Link>
+              <Link href="/disclaimer" className="hover:text-white transition-colors">
+                Disclaimer
+              </Link>
+            </div>
           </div>
         </div>
       </div>

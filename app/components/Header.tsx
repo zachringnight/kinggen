@@ -1,108 +1,142 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { navLinks } from "../config/site";
-import Logo from "./Logo";
-import Button from "./Button";
+import { useState } from "react";
 import { MenuIcon, XIcon, HeartIcon } from "./Icons";
+import { LogoIcon } from "./Logo";
+import Button from "./Button";
+
+// Main nav links
+const navLinks = [
+  { href: "/", label: "Home" },
+  { href: "/about", label: "About" },
+  { href: "/for-referrers", label: "For Referrers" },
+  { href: "/for-grant-writers", label: "For Grant Writers" },
+  { href: "/testimonials", label: "Testimonials" },
+  { href: "/contact", label: "Contact" },
+];
 
 export default function Header() {
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  const pathname = usePathname();
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 20);
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  // Close mobile menu on route change
-  useEffect(() => {
-    setMobileOpen(false);
-  }, [pathname]);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
-    <header
-      className={`sticky top-0 z-50 transition-all duration-300 ${
-        scrolled
-          ? "bg-white/95 backdrop-blur-md shadow-sm"
-          : "bg-white"
-      }`}
-    >
-      <div className="max-w-6xl mx-auto px-4 sm:px-6">
-        <div className="flex items-center justify-between h-16 md:h-20">
-          {/* Logo */}
-          <Logo variant="horizontal" size="sm" />
-
-          {/* Desktop nav */}
-          <nav className="hidden md:flex items-center gap-1">
-            {navLinks.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
-                  pathname === link.href
-                    ? "text-brand-primary bg-brand-soft"
-                    : "text-text-secondary hover:text-brand-primary hover:bg-brand-soft/50"
-                }`}
-              >
-                {link.label}
-              </Link>
-            ))}
-            <Button
-              href="/donate"
-              variant="primary"
-              size="sm"
-              icon={<HeartIcon className="w-4 h-4" />}
-              className="ml-2"
+    <>
+      <header className="sticky top-0 z-50 bg-[#faf8f2] shadow-sm">
+        <nav className="container mx-auto px-4 lg:px-8">
+          <div className="flex items-center h-14 md:h-16 gap-6">
+            {/* Logo + Title */}
+            <Link
+              href="/"
+              className="flex items-center gap-2 text-brand-primary hover:text-brand-secondary transition-colors flex-shrink-0"
             >
-              Donate
-            </Button>
-          </nav>
+              <LogoIcon size={32} />
+              <span className="font-heading font-bold text-lg hidden sm:block">KingGen Ministries</span>
+            </Link>
 
-          {/* Mobile toggle */}
-          <button
-            onClick={() => setMobileOpen(!mobileOpen)}
-            className="md:hidden p-2 rounded-lg hover:bg-brand-soft transition-colors"
-            aria-label="Toggle menu"
-          >
-            {mobileOpen ? (
-              <XIcon className="w-6 h-6 text-text-primary" />
-            ) : (
-              <MenuIcon className="w-6 h-6 text-text-primary" />
-            )}
-          </button>
-        </div>
-      </div>
+            {/* Desktop Navigation - centered */}
+            <div className="hidden lg:flex items-center gap-1 flex-1">
+              {navLinks.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className="px-3 py-2 text-text-secondary hover:text-brand-primary font-medium transition-colors text-sm whitespace-nowrap"
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </div>
 
-      {/* Mobile menu */}
-      {mobileOpen && (
-        <div className="md:hidden border-t border-brand-soft bg-white">
-          <nav className="max-w-6xl mx-auto px-4 py-4 space-y-1">
-            {navLinks.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className={`block px-4 py-3 rounded-lg font-medium transition-colors ${
-                  pathname === link.href
-                    ? "text-brand-primary bg-brand-soft"
-                    : "text-text-secondary hover:text-brand-primary hover:bg-brand-soft/50"
-                }`}
-              >
-                {link.label}
-              </Link>
-            ))}
-            <div className="pt-3">
-              <Button href="/donate" variant="primary" fullWidth icon={<HeartIcon className="w-4 h-4" />}>
+            {/* CTA Button - right */}
+            <div className="hidden lg:block flex-shrink-0">
+              <Button href="/donate" variant="primary" size="sm" icon={<HeartIcon className="w-4 h-4" />}>
                 Donate
               </Button>
             </div>
-          </nav>
+
+            {/* Mobile: Donate button + Menu */}
+            <div className="flex items-center gap-2 lg:hidden ml-auto">
+              <Button href="/donate" variant="primary" size="sm" className="text-xs px-3 py-1.5">
+                Donate
+              </Button>
+              <button
+                type="button"
+                className="p-2 rounded-lg bg-brand-light hover:bg-brand-primary hover:text-white text-brand-primary transition-colors"
+                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+              >
+                {mobileMenuOpen ? (
+                  <XIcon className="w-6 h-6" />
+                ) : (
+                  <MenuIcon className="w-6 h-6" />
+                )}
+              </button>
+            </div>
+          </div>
+        </nav>
+      </header>
+
+      {/* Mobile Navigation - Outside header for proper fixed positioning */}
+      {mobileMenuOpen && (
+        <div
+          className="lg:hidden fixed top-14 md:top-16 left-0 right-0 bottom-0 z-[9999] overflow-y-auto"
+          style={{ backgroundColor: '#faf8f2' }}
+        >
+          <div className="container mx-auto px-4 py-6">
+            {/* Main Links */}
+            <div className="space-y-1 mb-6">
+              {navLinks.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className="block py-3 px-4 text-gray-900 hover:bg-gray-100 rounded-xl font-medium text-lg"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </div>
+
+            {/* Resources Section */}
+            <div className="border-t border-gray-200 pt-6">
+              <p className="px-4 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">
+                Resources
+              </p>
+              <div className="space-y-1">
+                <Link
+                  href="/get-support"
+                  className="block py-3 px-4 hover:bg-gray-100 rounded-xl"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  <span className="block font-medium text-gray-900">Client Information</span>
+                  <span className="block text-sm text-gray-500">For referred clients</span>
+                </Link>
+                <Link
+                  href="/forms"
+                  className="block py-3 px-4 hover:bg-gray-100 rounded-xl"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  <span className="block font-medium text-gray-900">Forms</span>
+                  <span className="block text-sm text-gray-500">Intake & resources</span>
+                </Link>
+              </div>
+            </div>
+
+            {/* Large Donate CTA */}
+            <div className="mt-8 px-4">
+              <Button
+                href="/donate"
+                variant="primary"
+                size="lg"
+                fullWidth
+                icon={<HeartIcon className="w-5 h-5" />}
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                Donate Now
+              </Button>
+            </div>
+          </div>
         </div>
       )}
-    </header>
+    </>
   );
 }

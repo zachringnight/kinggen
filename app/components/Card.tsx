@@ -1,24 +1,47 @@
-import React from "react";
-
-/* ── Base Card ────────────────────────────────── */
+import { ReactNode } from "react";
+import Link from "next/link";
 
 interface CardProps {
-  children: React.ReactNode;
+  children: ReactNode;
   className?: string;
+  hover?: boolean;
+  href?: string;
+  padding?: "sm" | "md" | "lg";
 }
 
-export default function Card({ children, className = "" }: CardProps) {
-  return (
-    <div className={`bg-white rounded-2xl p-6 shadow-sm card-hover ${className}`}>
-      {children}
-    </div>
-  );
-}
+const paddingSizes: Record<string, string> = {
+  sm: "p-4",
+  md: "p-6",
+  lg: "p-8",
+};
 
-/* ── Feature Card ─────────────────────────────── */
+export default function Card({
+  children,
+  className = "",
+  hover = true,
+  href,
+  padding = "lg",
+}: CardProps) {
+  const baseStyles = `
+    bg-white rounded-2xl shadow-md border border-brand-light
+    ${hover ? "card-hover" : ""}
+    ${paddingSizes[padding]}
+    ${className}
+  `.trim();
+
+  if (href) {
+    return (
+      <Link href={href} className={`block ${baseStyles}`}>
+        {children}
+      </Link>
+    );
+  }
+
+  return <div className={baseStyles}>{children}</div>;
+}
 
 interface FeatureCardProps {
-  icon: React.ReactNode;
+  icon: ReactNode;
   title: string;
   description: string;
   className?: string;
@@ -26,20 +49,22 @@ interface FeatureCardProps {
 
 export function FeatureCard({ icon, title, description, className = "" }: FeatureCardProps) {
   return (
-    <div className={`bg-white rounded-2xl p-8 shadow-sm card-hover card-shine ${className}`}>
-      <div className="w-14 h-14 rounded-xl bg-brand-soft flex items-center justify-center text-brand-primary mb-5">
-        {icon}
+    <Card className={className}>
+      <div className="text-center">
+        <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-brand-primary to-brand-secondary text-white flex items-center justify-center mx-auto mb-6 shadow-lg shadow-brand-primary/20">
+          {icon}
+        </div>
+        <h3 className="text-xl font-bold font-heading text-text-primary mb-3">
+          {title}
+        </h3>
+        <p className="text-text-secondary leading-relaxed">{description}</p>
       </div>
-      <h3 className="font-heading text-xl font-bold text-text-primary mb-3">{title}</h3>
-      <p className="text-text-muted leading-relaxed">{description}</p>
-    </div>
+    </Card>
   );
 }
 
-/* ── Service Card ─────────────────────────────── */
-
 interface ServiceCardProps {
-  icon: React.ReactNode;
+  icon: ReactNode;
   title: string;
   description: string;
   features?: string[];
@@ -50,39 +75,44 @@ export function ServiceCard({
   icon,
   title,
   description,
-  features = [],
+  features,
   className = "",
 }: ServiceCardProps) {
   return (
-    <div className={`bg-white rounded-2xl p-8 shadow-sm card-hover border border-brand-soft ${className}`}>
-      <div className="w-16 h-16 rounded-2xl bg-brand-primary/10 flex items-center justify-center text-brand-primary mb-6">
-        {icon}
+    <Card className={`relative overflow-hidden ${className}`}>
+      {/* Decorative gradient */}
+      <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-brand-accent via-brand-primary to-brand-secondary" />
+
+      <div className="flex items-start gap-4 mb-4">
+        <div className="w-12 h-12 rounded-xl bg-brand-light text-brand-primary flex items-center justify-center flex-shrink-0">
+          {icon}
+        </div>
+        <div>
+          <h3 className="text-xl font-bold font-heading text-text-primary mb-2">
+            {title}
+          </h3>
+          <p className="text-text-secondary">{description}</p>
+        </div>
       </div>
-      <h3 className="font-heading text-2xl font-bold text-text-primary mb-3">{title}</h3>
-      <p className="text-text-muted mb-5">{description}</p>
-      {features.length > 0 && (
-        <ul className="space-y-2">
-          {features.map((feature, i) => (
-            <li key={i} className="flex items-start gap-2 text-text-secondary">
-              <svg className="w-5 h-5 text-brand-accent mt-0.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-              </svg>
+
+      {features && features.length > 0 && (
+        <ul className="mt-6 space-y-2 border-t border-brand-light pt-6">
+          {features.map((feature, index) => (
+            <li key={index} className="flex items-center gap-3 text-text-secondary">
+              <span className="w-1.5 h-1.5 rounded-full bg-brand-accent flex-shrink-0" />
               {feature}
             </li>
           ))}
         </ul>
       )}
-    </div>
+    </Card>
   );
 }
-
-/* ── Testimonial Card ─────────────────────────── */
 
 interface TestimonialCardProps {
   quote: string;
   author: string;
   role?: string;
-  initial?: string;
   className?: string;
 }
 
@@ -90,43 +120,53 @@ export function TestimonialCard({
   quote,
   author,
   role,
-  initial,
   className = "",
 }: TestimonialCardProps) {
   return (
-    <div className={`bg-white rounded-2xl p-8 shadow-sm card-hover ${className}`}>
-      <div className="text-brand-accent mb-4">
-        <svg className="w-8 h-8 opacity-40" fill="currentColor" viewBox="0 0 24 24">
-          <path d="M3 21c3 0 7-1 7-8V5c0-1.25-.756-2.017-2-2H4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2 1 0 1 0 1 1v1c0 1-1 2-2 2s-1 .008-1 1.031V21zM15 21c3 0 7-1 7-8V5c0-1.25-.757-2.017-2-2h-4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2h.75c0 2.25.25 4-2.75 4v3c0 1 0 1 1 1z" />
+    <Card className={`relative ${className}`}>
+      {/* Quote mark */}
+      <div className="absolute top-6 right-6 text-brand-accent/20">
+        <svg className="w-12 h-12" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h3.983v10h-9.983z" />
         </svg>
       </div>
-      <p className="text-text-secondary italic leading-relaxed mb-6">&ldquo;{quote}&rdquo;</p>
+
+      <blockquote className="text-lg text-text-secondary italic mb-6 border-l-0 pl-0">
+        &ldquo;{quote}&rdquo;
+      </blockquote>
+
       <div className="flex items-center gap-3">
-        <div className="w-10 h-10 rounded-full bg-brand-primary text-white flex items-center justify-center font-bold text-sm">
-          {initial || author.charAt(0)}
+        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-brand-primary to-brand-accent flex items-center justify-center text-white font-bold">
+          {author.charAt(0)}
         </div>
         <div>
           <p className="font-semibold text-text-primary">{author}</p>
           {role && <p className="text-sm text-text-muted">{role}</p>}
         </div>
       </div>
-    </div>
+    </Card>
   );
 }
-
-/* ── Stat Card ────────────────────────────────── */
 
 interface StatCardProps {
   value: string;
   label: string;
+  icon?: ReactNode;
   className?: string;
 }
 
-export function StatCard({ value, label, className = "" }: StatCardProps) {
+export function StatCard({ value, label, icon, className = "" }: StatCardProps) {
   return (
-    <div className={`text-center p-6 ${className}`}>
-      <div className="font-heading text-4xl md:text-5xl font-bold gradient-text mb-2">{value}</div>
-      <div className="text-text-muted text-sm uppercase tracking-wider">{label}</div>
-    </div>
+    <Card className={`text-center ${className}`} padding="md">
+      {icon && (
+        <div className="w-12 h-12 rounded-full bg-brand-accent/10 text-brand-accent flex items-center justify-center mx-auto mb-4">
+          {icon}
+        </div>
+      )}
+      <p className="text-4xl md:text-5xl font-bold font-heading gradient-text mb-2">
+        {value}
+      </p>
+      <p className="text-text-secondary">{label}</p>
+    </Card>
   );
 }

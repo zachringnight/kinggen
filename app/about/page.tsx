@@ -1,133 +1,209 @@
 "use client";
 
 import {
-  PageHero,
   Section,
-  SectionHeader,
   Button,
-  FeatureCard,
+  CheckCircleIcon,
+  ArrowRightIcon,
+  CrossIcon,
   FadeIn,
   StaggerContainer,
   StaggerItem,
-  CrossIcon,
-  HeartIcon,
-  BookOpenIcon,
-  ShieldIcon,
-  ArrowRightIcon,
-  ChatIcon,
+  PageHero,
+  OptimizedBackground,
 } from "../components";
 
 export default function AboutPage() {
+  const expectations = [
+    "kindness and respect",
+    "a steady pace and clear next steps",
+    "faith-rooted care grounded in Scripture",
+    "practical guidance for everyday life",
+  ];
+
   return (
     <>
+      {/* Hero Section with cross-branded background */}
       <PageHero
         title="About KingGen Ministries"
-        subtitle="Rooted in faith. Committed to healing. Serving women with compassion."
-        background="kinggen-branded"
+        description="KingGen Ministries exists to offer Gospel-centered counseling to women who need support, especially when cost is a barrier. We believe no woman should be left alone in her hardest seasons."
+        background="cross-branded"
+        showStones={true}
+        stonesPosition="both"
+        showCross={true}
+        crossPosition="center"
       />
 
-      {/* Mission */}
-      <Section variant="default" padding="xl" watermark="stones-right">
-        <div className="grid md:grid-cols-2 gap-12 items-center">
-          <FadeIn direction="left">
-            <div>
-              <div className="decorative-line mb-6" />
-              <h2 className="font-heading text-3xl md:text-4xl font-bold text-text-primary mb-6">
-                Our Mission
-              </h2>
-              <p className="text-text-secondary text-lg leading-relaxed mb-4">
-                KingGen Ministries exists to provide free, Gospel-centered clinical pastoral
-                counseling to women in need. We believe that every woman deserves access to
-                compassionate, faith-based care — regardless of her financial situation.
-              </p>
-              <p className="text-text-secondary leading-relaxed mb-4">
-                As a 501(c)(3) nonprofit, we rely on the generosity of donors, churches, and
-                foundations to fund our counseling services. Every session is free to the client.
-              </p>
-              <p className="text-text-secondary leading-relaxed">
-                Our counselor combines clinical training with deep scriptural knowledge, offering
-                a unique blend of professional therapy and pastoral care that addresses the whole
-                person — spirit, mind, and emotions.
-              </p>
-            </div>
-          </FadeIn>
-          <FadeIn direction="right" delay={0.2}>
-            <div className="bg-brand-soft rounded-2xl p-8 border border-brand-accent/20">
-              <CrossIcon className="w-10 h-10 text-brand-accent mb-4" />
-              <h3 className="font-heading text-2xl font-bold mb-4">Our Core Values</h3>
-              <ul className="space-y-4">
-                {[
-                  "Gospel-centered in every session",
-                  "Free to all clients, always",
-                  "Complete pastoral confidentiality",
-                  "Culturally sensitive and trauma-informed",
-                  "Holistic care for the whole woman",
-                ].map((value, i) => (
-                  <li key={i} className="flex items-start gap-3">
-                    <div className="w-6 h-6 rounded-full bg-brand-primary/10 text-brand-primary flex items-center justify-center shrink-0 mt-0.5">
-                      <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                      </svg>
-                    </div>
-                    <span className="text-text-secondary">{value}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </FadeIn>
-        </div>
-      </Section>
-
-      {/* Approach */}
-      <Section variant="light" padding="xl" watermark="cross">
-        <SectionHeader
-          title="Our Approach"
-          subtitle="Clinical excellence meets pastoral compassion."
-        />
-        <StaggerContainer className="grid md:grid-cols-3 gap-8">
-          <StaggerItem>
-            <FeatureCard
-              icon={<BookOpenIcon className="w-7 h-7" />}
-              title="Scripture-Grounded"
-              description="Every session is informed by biblical truth. We use Scripture as our foundation while employing evidence-based counseling techniques."
-            />
-          </StaggerItem>
-          <StaggerItem>
-            <FeatureCard
-              icon={<ShieldIcon className="w-7 h-7" />}
-              title="Trauma-Informed"
-              description="Our counselor is trained in trauma-informed care, creating a safe space for women to process pain and begin healing."
-            />
-          </StaggerItem>
-          <StaggerItem>
-            <FeatureCard
-              icon={<HeartIcon className="w-7 h-7" />}
-              title="Whole-Person Care"
-              description="We address spiritual, emotional, and relational needs — recognizing that true healing touches every dimension of life."
-            />
-          </StaggerItem>
-        </StaggerContainer>
-      </Section>
-
-      {/* Speaking Requests */}
-      <Section variant="primary" padding="xl">
+      {/* Mission Section with cross background */}
+      <Section variant="cross-light" padding="xl" watermark="none">
         <FadeIn>
-          <div className="text-center text-white max-w-2xl mx-auto">
-            <ChatIcon className="w-10 h-10 mx-auto mb-4 text-brand-accent" />
-            <h2 className="font-heading text-3xl md:text-4xl font-bold mb-6">
-              Speaking Engagements
+          <div className="max-w-3xl mx-auto text-center">
+            {/* Decorative cross divider */}
+            <div className="flex justify-center mb-6">
+              <CrossIcon className="w-6 h-6 text-brand-primary/50" strokeWidth={1.5} />
+            </div>
+            <h2 className="text-3xl md:text-4xl font-bold font-heading text-text-primary mb-6">
+              Mission
             </h2>
-            <p className="text-lg text-white/80 mb-8">
-              Our counselor is available for speaking engagements at churches, women&apos;s retreats,
-              and community events. Topics include mental health awareness, grief recovery, and
-              faith-based resilience.
+            <p className="text-lg text-text-secondary leading-relaxed">
+              As a <strong>501(c)(3)</strong>, KingGen Ministries provides counseling at no cost. Donations allow us to continue offering care and expanding access for women in need.
             </p>
-            <Button href="/contact" variant="white" size="lg" icon={<ArrowRightIcon className="w-5 h-5" />} iconPosition="right">
-              Request a Speaker
+          </div>
+        </FadeIn>
+      </Section>
+
+      {/* Heart and Approach Section - GREEN with KingGen texture */}
+      <section className="relative py-16 md:py-24 overflow-hidden">
+        {/* KingGen branded background */}
+        <OptimizedBackground
+          src="/bg_green_texture_1920x1080.png"
+          className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+        />
+        <div className="absolute inset-0 bg-gradient-to-br from-brand-primary/85 to-brand-secondary/90" />
+
+        {/* Art accents */}
+        <OptimizedBackground
+          src="/Untitled-7.png"
+          className="absolute left-0 top-0 w-40 h-40 md:w-56 md:h-56 bg-no-repeat pointer-events-none"
+          style={{
+            backgroundPosition: "left top",
+            backgroundSize: "contain",
+            opacity: 0.15,
+          }}
+        />
+        <OptimizedBackground
+          src="/Untitled-5.png"
+          className="absolute right-0 bottom-0 w-48 h-48 md:w-64 md:h-64 bg-no-repeat pointer-events-none"
+          style={{
+            backgroundPosition: "right bottom",
+            backgroundSize: "contain",
+            opacity: 0.20,
+          }}
+        />
+
+        {/* Subtle cross watermark for Gospel-centered messaging */}
+        <OptimizedBackground
+          src="/bg_white_cross.png"
+          className="absolute inset-0 bg-no-repeat pointer-events-none"
+          style={{
+            backgroundPosition: "center 30%",
+            backgroundSize: "180px auto",
+            opacity: 0.08,
+          }}
+        />
+
+        <div className="relative z-10 container mx-auto px-4 sm:px-6">
+          <FadeIn>
+            <div className="max-w-3xl mx-auto">
+              {/* Cross icon above heading */}
+              <div className="flex justify-center mb-4">
+                <CrossIcon className="w-7 h-7 text-white/50" strokeWidth={1.5} />
+              </div>
+              <h2 className="text-3xl md:text-4xl font-bold font-heading text-white mb-6 text-center">
+                Our heart and approach
+              </h2>
+              <p className="text-lg text-white/90 mb-8 text-center leading-relaxed">
+                We believe the Gospel brings hope, truth, and healing. Counseling is a place to bring what feels heavy into the light, to be met with compassion, and to take wise steps forward.
+              </p>
+              <p className="text-lg text-white mb-6 text-center">
+                You can expect:
+              </p>
+            </div>
+          </FadeIn>
+
+          <StaggerContainer staggerDelay={0.1} className="grid md:grid-cols-2 gap-4 max-w-2xl mx-auto">
+            {expectations.map((item, i) => (
+              <StaggerItem key={i}>
+                <div className="flex items-center gap-3 p-4 bg-white/10 backdrop-blur-sm rounded-xl border border-white/20">
+                  <CheckCircleIcon className="w-5 h-5 text-white flex-shrink-0" />
+                  <p className="text-white">{item}</p>
+                </div>
+              </StaggerItem>
+            ))}
+          </StaggerContainer>
+        </div>
+      </section>
+
+      {/* For Referrers CTA with cross accent */}
+      <Section variant="art-cream" padding="lg" watermark="cross-right">
+        <FadeIn>
+          <div className="max-w-3xl mx-auto text-center">
+            <h2 className="text-2xl md:text-3xl font-bold font-heading text-text-primary mb-4">
+              A ministry you can refer to with confidence
+            </h2>
+            <p className="text-lg text-text-secondary mb-8">
+              If you are a pastor, church leader, or community professional, we aim to serve with discretion, clarity, and care.
+            </p>
+            <Button href="/for-referrers" variant="primary" icon={<ArrowRightIcon className="w-5 h-5" />} iconPosition="right">
+              For Referrers
             </Button>
           </div>
         </FadeIn>
       </Section>
+
+      {/* Speaking & Interview Requests - KingGen branded section */}
+      <section id="speaking" className="relative py-16 md:py-24 overflow-hidden">
+        {/* KingGen background */}
+        <OptimizedBackground
+          src="/bg-green-alternate.png"
+          className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+        />
+        <div className="absolute inset-0 bg-gradient-to-br from-brand-primary/90 via-brand-secondary/85 to-brand-primary/92" />
+
+        {/* Cross art accents */}
+        <OptimizedBackground
+          src="/Untitled-2.png"
+          className="absolute left-0 bottom-0 w-56 h-56 md:w-72 md:h-72 bg-no-repeat pointer-events-none"
+          style={{
+            backgroundPosition: "left bottom",
+            backgroundSize: "contain",
+            opacity: 0.20,
+          }}
+        />
+        <OptimizedBackground
+          src="/Untitled-4.png"
+          className="absolute right-0 top-0 w-48 h-48 md:w-60 md:h-60 bg-no-repeat pointer-events-none"
+          style={{
+            backgroundPosition: "right top",
+            backgroundSize: "contain",
+            opacity: 0.15,
+          }}
+        />
+
+        <div className="relative z-10 container mx-auto px-4 sm:px-6">
+          <FadeIn>
+            <div className="max-w-4xl mx-auto">
+              <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold font-heading text-white mb-4 text-center">
+                Book LeeAnn as a speaker
+              </h2>
+              <p className="text-base sm:text-lg text-white/90 mb-10 text-center max-w-2xl mx-auto">
+                LeeAnn is available for speaking engagements, podcast interviews, and ministry events. Her heart is to encourage women, equip churches, and share the hope of the Gospel.
+              </p>
+
+              <div className="grid md:grid-cols-3 gap-4 md:gap-6 mb-10">
+                <div className="bg-white/10 backdrop-blur-sm rounded-xl p-5 md:p-6 border border-white/20 text-center">
+                  <h3 className="font-bold text-white mb-2">Churches & Retreats</h3>
+                  <p className="text-sm text-white/80">Women&apos;s events, Sunday services, and weekend retreats</p>
+                </div>
+                <div className="bg-white/10 backdrop-blur-sm rounded-xl p-5 md:p-6 border border-white/20 text-center">
+                  <h3 className="font-bold text-white mb-2">Podcasts & Interviews</h3>
+                  <p className="text-sm text-white/80">Faith, counseling, ministry, and mental health topics</p>
+                </div>
+                <div className="bg-white/10 backdrop-blur-sm rounded-xl p-5 md:p-6 border border-white/20 text-center">
+                  <h3 className="font-bold text-white mb-2">Conferences & Panels</h3>
+                  <p className="text-sm text-white/80">Workshops on pastoral care and women&apos;s ministry</p>
+                </div>
+              </div>
+
+              <div className="text-center">
+                <Button href="/contact" variant="white" size="lg" icon={<ArrowRightIcon className="w-5 h-5" />} iconPosition="right">
+                  Request a Booking
+                </Button>
+              </div>
+            </div>
+          </FadeIn>
+        </div>
+      </section>
     </>
   );
 }

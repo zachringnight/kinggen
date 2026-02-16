@@ -1,11 +1,15 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Contact",
+  title: "Contact Us",
   description:
-    "Get in touch with KingGen Ministries. Reach us by phone, email, or our contact form.",
+    "Get in touch with KingGen Ministries. Schedule a free consultation, call us, or send a message. We're here to help.",
 };
 
-export default function ContactLayout({ children }: { children: React.ReactNode }) {
+export default function ContactLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return children;
 }

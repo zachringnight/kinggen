@@ -2,127 +2,256 @@
 
 import { siteConfig } from "../config/site";
 import {
-  PageHero,
   Section,
-  SectionHeader,
   Button,
+  HeartIcon,
+  MailIcon,
+  CheckCircleIcon,
+  CrossIcon,
   FadeIn,
   StaggerContainer,
   StaggerItem,
-  HeartIcon,
-  DollarIcon,
-  GiftIcon,
-  MailIcon,
-  CheckCircleIcon,
-  ShieldIcon,
+  PageHero,
+  OptimizedBackground,
 } from "../components";
 
 export default function DonatePage() {
+  const impactPoints = [
+    "Provides free counseling sessions for women in need",
+    "Covers operational costs and outreach",
+    "Supports training and resources",
+    "Expands access to underserved communities",
+  ];
+
   return (
     <>
+      {/* Hero Section with cross-branded background */}
       <PageHero
-        title="Support Our Mission"
-        subtitle="Your generosity funds free counseling for women who can't afford care."
-        background="kinggen-branded"
+        title="Help keep counseling free"
+        description="Your generosity removes barriers and provides hope for women who need support but cannot afford care."
+        background="cross-branded"
+        showStones={true}
+        stonesPosition="both"
+        showCross={true}
       >
-        <Button href={siteConfig.paypalUrl} variant="white" size="lg" external icon={<HeartIcon className="w-5 h-5" />}>
-          Give via PayPal
+        {/* Prominent Donate Button */}
+        <Button
+          href={siteConfig.paypalUrl}
+          variant="white"
+          size="lg"
+          icon={<HeartIcon className="w-5 h-5" />}
+          className="text-brand-primary"
+        >
+          Donate via PayPal
         </Button>
       </PageHero>
 
-      {/* Ways to Give */}
-      <Section variant="default" padding="xl" watermark="cross">
-        <SectionHeader
-          title="Ways to Give"
-          subtitle="Every dollar goes directly to funding free counseling sessions."
-        />
-        <StaggerContainer className="grid md:grid-cols-2 gap-8">
-          <StaggerItem>
-            <div className="bg-white rounded-2xl p-8 shadow-sm card-hover border-2 border-brand-primary">
-              <div className="flex items-center gap-3 mb-6">
-                <div className="w-14 h-14 rounded-xl bg-brand-primary text-white flex items-center justify-center">
-                  <DollarIcon className="w-7 h-7" />
-                </div>
-                <div>
-                  <h3 className="font-heading text-2xl font-bold">Give Online</h3>
-                  <p className="text-text-muted text-sm">Secure payment via PayPal</p>
-                </div>
-              </div>
-              <p className="text-text-secondary mb-6">
-                Make a one-time or recurring donation through our secure PayPal giving page.
-                All donations are tax-deductible.
-              </p>
-              <Button href={siteConfig.paypalUrl} variant="primary" fullWidth external icon={<HeartIcon className="w-4 h-4" />}>
-                Donate Now via PayPal
-              </Button>
-            </div>
-          </StaggerItem>
-          <StaggerItem>
-            <div className="bg-white rounded-2xl p-8 shadow-sm card-hover">
-              <div className="flex items-center gap-3 mb-6">
-                <div className="w-14 h-14 rounded-xl bg-brand-soft text-brand-primary flex items-center justify-center">
-                  <MailIcon className="w-7 h-7" />
-                </div>
-                <div>
-                  <h3 className="font-heading text-2xl font-bold">Give by Mail</h3>
-                  <p className="text-text-muted text-sm">Send a check</p>
-                </div>
-              </div>
-              <p className="text-text-secondary mb-4">
-                Make checks payable to <strong>KingGen Ministries</strong> and mail to:
-              </p>
-              <address className="text-text-secondary not-italic bg-brand-soft rounded-lg p-4 mb-4">
-                {siteConfig.address.line1}<br />
-                {siteConfig.address.line2}<br />
-                {siteConfig.address.line3}<br />
-                {siteConfig.address.city}, {siteConfig.address.state} {siteConfig.address.zip}
-              </address>
-            </div>
-          </StaggerItem>
-        </StaggerContainer>
-      </Section>
+      {/* Impact Section with cross background */}
+      <Section variant="cross-light" padding="xl" watermark="none">
+        <FadeIn>
+          {/* Cross icon */}
+          <div className="flex justify-center mb-4">
+            <CrossIcon className="w-6 h-6 text-brand-primary/50" strokeWidth={1.5} />
+          </div>
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold font-heading text-text-primary mb-4 text-center">
+            Your gift makes a difference
+          </h2>
+          <p className="text-base sm:text-lg text-text-secondary mb-8 md:mb-12 text-center max-w-2xl mx-auto">
+            Every donation directly supports our mission to provide free, Gospel-centered counseling.
+          </p>
+        </FadeIn>
 
-      {/* Your Impact */}
-      <Section variant="light" padding="xl" watermark="stones-right">
-        <SectionHeader
-          title="Your Impact"
-          subtitle="See how your giving transforms lives."
-        />
-        <StaggerContainer className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {[
-            { icon: <HeartIcon className="w-6 h-6" />, title: "$25", desc: "Provides resource materials for one client" },
-            { icon: <GiftIcon className="w-6 h-6" />, title: "$75", desc: "Funds one counseling session" },
-            { icon: <ShieldIcon className="w-6 h-6" />, title: "$300", desc: "Sponsors a month of care for one woman" },
-            { icon: <CheckCircleIcon className="w-6 h-6" />, title: "$900", desc: "Covers a full quarter of counseling" },
-          ].map((item, i) => (
+        <StaggerContainer staggerDelay={0.1} className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-3xl mx-auto">
+          {impactPoints.map((point, i) => (
             <StaggerItem key={i}>
-              <div className="bg-white rounded-xl p-6 text-center card-hover">
-                <div className="w-12 h-12 rounded-full bg-brand-primary/10 text-brand-primary flex items-center justify-center mx-auto mb-4">
-                  {item.icon}
-                </div>
-                <div className="font-heading text-3xl font-bold gradient-text mb-2">{item.title}</div>
-                <p className="text-text-muted text-sm">{item.desc}</p>
+              <div className="flex items-start gap-3 p-4 bg-brand-cream rounded-xl border border-brand-light">
+                <CheckCircleIcon className="w-5 h-5 text-brand-primary flex-shrink-0 mt-0.5" />
+                <p className="text-text-secondary">{point}</p>
               </div>
             </StaggerItem>
           ))}
         </StaggerContainer>
       </Section>
 
-      {/* Tax Info */}
-      <Section variant="soft" padding="lg">
+      {/* Ways to Give Section with KingGen branded background */}
+      <section className="relative py-20 md:py-32 overflow-hidden">
+        {/* KingGen branded background */}
+        <OptimizedBackground
+          src="/bg-green-alternate.png"
+          className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+        />
+        <div className="absolute inset-0 bg-gradient-to-br from-brand-primary/90 via-brand-secondary/85 to-brand-primary/92" />
+
+        {/* Cross art accents */}
+        <OptimizedBackground
+          src="/Untitled-6.png"
+          className="absolute left-0 bottom-0 w-48 h-48 md:w-64 md:h-64 bg-no-repeat pointer-events-none"
+          style={{
+            backgroundPosition: "left bottom",
+            backgroundSize: "contain",
+            opacity: 0.20,
+          }}
+        />
+        <OptimizedBackground
+          src="/Untitled-3.png"
+          className="absolute right-0 top-0 w-40 h-40 md:w-56 md:h-56 bg-no-repeat pointer-events-none"
+          style={{
+            backgroundPosition: "right top",
+            backgroundSize: "contain",
+            opacity: 0.15,
+          }}
+        />
+
+        {/* Cross watermark */}
+        <OptimizedBackground
+          src="/bg_white_cross.png"
+          className="absolute inset-0 bg-no-repeat pointer-events-none"
+          style={{
+            backgroundPosition: "center 40%",
+            backgroundSize: "180px auto",
+            opacity: 0.08,
+          }}
+        />
+
+        <div className="container mx-auto px-4 lg:px-8 max-w-7xl relative z-10">
         <FadeIn>
-          <div className="max-w-2xl mx-auto text-center">
-            <h3 className="font-heading text-2xl font-bold mb-4">Tax-Deductible Giving</h3>
-            <p className="text-text-secondary mb-2">
-              KingGen Ministries is a registered 501(c)(3) nonprofit organization.
-              All donations are tax-deductible to the extent allowed by law.
-            </p>
-            <p className="text-text-muted text-sm">
-              EIN: <strong>{siteConfig.ein}</strong>
-            </p>
+          {/* Cross icon above heading */}
+          <div className="flex justify-center mb-4">
+            <CrossIcon className="w-7 h-7 text-white/50" strokeWidth={1.5} />
+          </div>
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold font-heading text-white mb-8 md:mb-12 text-center">
+            Ways to give
+          </h2>
+        </FadeIn>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 max-w-4xl mx-auto">
+          {/* Online Giving Card */}
+          <FadeIn delay={0.1}>
+            <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-6 md:p-8 border border-white/20 h-full flex flex-col">
+              <h3 className="text-xl md:text-2xl font-bold font-heading text-white mb-3">
+                Online
+              </h3>
+              <p className="text-white/80 mb-6 flex-grow">
+                Give securely through PayPal. One-time or recurring gifts welcome.
+              </p>
+              <Button
+                href={siteConfig.paypalUrl}
+                variant="white"
+                size="lg"
+                fullWidth
+                icon={<HeartIcon className="w-5 h-5" />}
+              >
+                Donate via PayPal
+              </Button>
+            </div>
+          </FadeIn>
+
+          {/* Mail a Check Card */}
+          <FadeIn delay={0.2}>
+            <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-6 md:p-8 border border-white/20 h-full">
+              <h3 className="text-xl md:text-2xl font-bold font-heading text-white mb-3">
+                By Mail
+              </h3>
+              <p className="text-white/80 mb-4">
+                Make checks payable to:
+              </p>
+              <div className="bg-white/10 rounded-xl p-4 mb-4">
+                <p className="text-white font-semibold">KingGen Ministries</p>
+                <address className="text-white/80 not-italic text-sm leading-relaxed mt-2">
+                  {siteConfig.address.line2}<br />
+                  {siteConfig.address.line3}<br />
+                  {siteConfig.address.city}, {siteConfig.address.state} {siteConfig.address.zip}
+                </address>
+              </div>
+            </div>
+          </FadeIn>
+        </div>
+        </div>
+      </section>
+
+      {/* Tax Deductible Info with cross */}
+      <Section variant="art-cream" padding="lg" watermark="cross-subtle">
+        <FadeIn>
+          <div className="max-w-3xl mx-auto text-center">
+            <div className="bg-brand-cream rounded-2xl p-6 md:p-8 border border-brand-light">
+              <h3 className="text-lg md:text-xl font-bold font-heading text-text-primary mb-3">
+                Tax-deductible giving
+              </h3>
+              <p className="text-text-secondary mb-4">
+                KingGen Ministries is a <strong>501(c)(3)</strong> nonprofit organization.
+                Your donation is tax-deductible to the extent allowed by law.
+              </p>
+              <p className="text-lg font-semibold text-brand-primary mb-6">
+                EIN: {siteConfig.ein}
+              </p>
+              <a
+                href={`mailto:${siteConfig.email}`}
+                className="inline-flex items-center gap-2 text-brand-primary hover:text-brand-secondary transition-colors"
+              >
+                <MailIcon className="w-5 h-5" />
+                <span>Questions? {siteConfig.email}</span>
+              </a>
+            </div>
           </div>
         </FadeIn>
       </Section>
+
+      {/* Final CTA with KingGen background */}
+      <section className="relative py-16 md:py-24 overflow-hidden">
+        {/* KingGen background */}
+        <OptimizedBackground
+          src="/bg_green_texture_1920x1080.png"
+          className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+        />
+        <div className="absolute inset-0 bg-gradient-to-br from-brand-primary/88 to-brand-secondary/90" />
+
+        {/* Art accent */}
+        <OptimizedBackground
+          src="/Untitled-1.png"
+          className="absolute right-0 bottom-0 w-56 h-56 md:w-72 md:h-72 bg-no-repeat pointer-events-none"
+          style={{
+            backgroundPosition: "right bottom",
+            backgroundSize: "contain",
+            opacity: 0.15,
+          }}
+        />
+
+        {/* Cross watermark */}
+        <OptimizedBackground
+          src="/bg_white_cross.png"
+          className="absolute inset-0 bg-no-repeat pointer-events-none"
+          style={{
+            backgroundPosition: "center",
+            backgroundSize: "160px auto",
+            opacity: 0.06,
+          }}
+        />
+
+        <div className="container mx-auto px-4 lg:px-8 relative z-10">
+          <FadeIn>
+            <div className="max-w-2xl mx-auto text-center">
+              {/* Cross icon */}
+              <div className="flex justify-center mb-4">
+                <CrossIcon className="w-8 h-8 text-white/50" strokeWidth={1.5} />
+              </div>
+              <h2 className="text-2xl md:text-3xl font-bold font-heading text-white mb-4">
+                Ready to make a difference?
+              </h2>
+              <p className="text-white/90 mb-8">
+                Your support helps women access the care they need.
+              </p>
+              <Button
+                href={siteConfig.paypalUrl}
+                variant="white"
+                size="lg"
+                icon={<HeartIcon className="w-5 h-5" />}
+              >
+                Donate Now
+              </Button>
+            </div>
+          </FadeIn>
+        </div>
+      </section>
     </>
   );
 }

@@ -1,8 +1,7 @@
 export const siteConfig = {
   name: "KingGen Ministries",
   tagline: "Gospel-centered counseling for women in need.",
-  description:
-    "A 501(c)(3) nonprofit providing free clinical pastoral counseling for women.",
+  description: "A 501(c)(3) nonprofit providing free clinical pastoral counseling for women. Partner with us through referrals, donations, or grants.",
   phone: "(817) 682-4341",
   email: "kinggencounseling@gmail.com",
   address: {
@@ -15,11 +14,10 @@ export const siteConfig = {
   },
   ein: "33-3032264",
   paypalUrl: "https://www.paypal.com/ncp/payment/7BTC79TNBLL8E",
-  formspreeEndpoint: "https://formspree.io/f/your-form-id",
+  formspreeEndpoint: "https://formspree.io/f/your-form-id", // Update with actual form ID
   social: {
     instagram: "https://www.instagram.com/kinggenministries/",
-    facebook:
-      "https://www.facebook.com/profile.php?id=61573569056063",
+    facebook: "https://www.facebook.com/profile.php?id=61573569056063",
   },
 };
 
